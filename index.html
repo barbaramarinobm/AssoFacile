@@ -4,7 +4,1161 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AssoFacile — Laboratorio Guidato di Assonometria</title>
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+:root {
+  --bg-page: #F6F4EE;
+  --bg-card: #FFFDF9;
+  --bg-board: #FCFBF7;
+  --ink: #1E293B;
+  --ink-soft: #475569;
+  --border: #E2DDD2;
+  --border-strong: #CBD5E1;
+
+  --axis-x: #DC2626;
+  --axis-x-bg: #FEF2F2;
+  --axis-x-border: #FECACA;
+
+  --axis-y: #2563EB;
+  --axis-y-bg: #EFF6FF;
+  --axis-y-border: #BFDBFE;
+
+  --axis-z: #16A34A;
+  --axis-z-bg: #F0FDF4;
+  --axis-z-border: #BBF7D0;
+
+  --accent: #0F766E;
+  --accent-hover: #115E59;
+  --accent-soft: #CCFBF1;
+  --warn-bg: #FEF3C7;
+  --warn-border: #F59E0B;
+  --warn-ink: #92400E;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 10px rgba(30, 41, 59, 0.06);
+  --font-main: "Segoe UI", "Verdana", "Tahoma", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-main);
+  background: var(--bg-page);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Modalità Alta Leggibilità (DSA / BES) */
+body.dyslexia-mode {
+  font-family: "Verdana", "Tahoma", "Comic Sans MS", sans-serif;
+  letter-spacing: 0.055em;
+  word-spacing: 0.14em;
+  line-height: 1.75;
+  font-size: 17px;
+  --bg-page: #F5F0E1;
+  --bg-card: #FDFBF4;
+  --bg-board: #FAF6EA;
+}
+
+body.dyslexia-mode button,
+body.dyslexia-mode select {
+  font-family: inherit;
+  letter-spacing: 0.04em;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+
+/* LAYOUT PRINCIPALE */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 12px 16px 20px;
+  gap: 12px;
+}
+
+/* TOPBAR */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #F1EFE7;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.brand-subtitle {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+/* MODE TABS */
+.mode-tabs {
+  display: flex;
+  gap: 8px;
+  background: #F1EFE7;
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mode-tab:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink);
+}
+
+.mode-tab.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+}
+
+.tab-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  background: rgba(30, 41, 59, 0.1);
+}
+
+.mode-tab.active .tab-num {
+  background: rgba(255, 255, 255, 0.24);
+  color: #FFF;
+}
+
+/* ACCESSIBILITY BAR */
+.a11y-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.a11y-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.a11y-btn:hover {
+  border-color: var(--accent);
+  background: #F0FDFA;
+}
+
+.a11y-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+/* PROJECTION SELECTOR BAR */
+.projection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+}
+
+.projection-pills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.proj-pill {
+  flex: 1;
+  min-width: 185px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: #FFFFFF;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+
+.proj-pill:hover {
+  border-color: #94A3B8;
+  transform: translateY(-1px);
+}
+
+.proj-pill.active {
+  border-color: var(--accent);
+  background: #F0FDFA;
+  box-shadow: 0 3px 10px rgba(15, 118, 110, 0.14);
+}
+
+.proj-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  color: var(--ink);
+}
+
+.proj-pill.active .proj-badge {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.proj-name {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.proj-hint {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* AXES LEGEND */
+.axes-legend {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.axis-chip {
+  font-size: 0.83rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  white-space: nowrap;
+}
+
+.axis-x {
+  background: var(--axis-x-bg);
+  border-color: var(--axis-x-border);
+  color: var(--axis-x);
+}
+
+.axis-y {
+  background: var(--axis-y-bg);
+  border-color: var(--axis-y-border);
+  color: var(--axis-y);
+}
+
+.axis-z {
+  background: var(--axis-z-bg);
+  border-color: var(--axis-z-border);
+  color: var(--axis-z);
+}
+
+/* MAIN WORKSPACE */
+.workspace {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 14px;
+  flex: 1;
+  align-items: start;
+}
+
+/* SIDE PANEL */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 15px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.helper-text {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+/* SOLID SELECTOR GRID */
+.solid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.solid-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: #FFFFFF;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+  transition: all 0.14s ease;
+}
+
+.solid-btn:hover {
+  border-color: #94A3B8;
+}
+
+.solid-btn.active {
+  border-color: var(--accent);
+  background: #F0FDFA;
+  color: var(--accent-hover);
+}
+
+.solid-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+/* DIMENSION CONTROLS */
+.dim-control {
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  border: 1.5px solid transparent;
+}
+
+.dim-control:last-child {
+  margin-bottom: 0;
+}
+
+.dim-x { background: var(--axis-x-bg); border-color: var(--axis-x-border); }
+.dim-y { background: var(--axis-y-bg); border-color: var(--axis-y-border); }
+.dim-z { background: var(--axis-z-bg); border-color: var(--axis-z-border); }
+
+.dim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+}
+
+.dim-x .dim-label, .dim-x .dim-value { color: var(--axis-x); }
+.dim-y .dim-label, .dim-y .dim-value { color: var(--axis-y); }
+.dim-z .dim-label, .dim-z .dim-value { color: var(--axis-z); }
+
+.dim-value {
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+
+.dim-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dim-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--ink);
+  cursor: pointer;
+  height: 6px;
+}
+
+.dim-x input[type="range"] { accent-color: var(--axis-x); }
+.dim-y input[type="range"] { accent-color: var(--axis-y); }
+.dim-z input[type="range"] { accent-color: var(--axis-z); }
+
+.step-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(30, 41, 59, 0.2);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.step-btn:hover {
+  background: #F8FAFC;
+  border-color: var(--ink);
+}
+
+.cavalier-alert {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  border: 1.5px solid var(--warn-border);
+  color: var(--warn-ink);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+/* TOGGLES */
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toggle-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.toggle-item input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.14s ease;
+}
+
+.btn-full { width: 100%; }
+.btn-sm { padding: 7px 11px; font-size: 0.83rem; }
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: #FFFFFF;
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background: #F1F5F9;
+  border-color: var(--ink);
+}
+
+.btn-ghost {
+  background: #F1EFE7;
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.btn-ghost:hover {
+  background: #E7E3D7;
+}
+
+.active-tool {
+  box-shadow: 0 0 0 2.5px rgba(15, 118, 110, 0.25);
+}
+
+/* GUIDED MODE PANEL */
+.exercise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.exercise-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: #FFFFFF;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.exercise-btn:hover {
+  border-color: #94A3B8;
+}
+
+.exercise-btn.active {
+  border-color: var(--accent);
+  background: #F0FDFA;
+}
+
+.exercise-btn-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.exercise-btn strong {
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.exercise-btn small {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.diff-stars {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.step-card {
+  border-color: #99F6E4;
+  background: #FAFFFE;
+}
+
+.step-progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.step-counter {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--accent-hover);
+}
+
+.mini-speak-btn {
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-speak-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.progress-track {
+  height: 9px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #14B8A6, #0F766E);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.step-phase-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #E0F2FE;
+  color: #0369A1;
+  margin-bottom: 6px;
+}
+
+.step-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.step-instruction {
+  margin: 0 0 10px;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.step-tip {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--warn-bg);
+  border: 1.5px solid var(--warn-border);
+  color: var(--warn-ink);
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+
+.feedback-banner {
+  padding: 9px 11px;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.feedback-banner.ok {
+  background: #DCFCE7;
+  color: #166534;
+  border: 1.5px solid #86EFAC;
+}
+
+.feedback-banner.retry {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1.5px solid #FCD34D;
+}
+
+.step-actions,
+.action-row {
+  display: flex;
+  gap: 8px;
+}
+
+.step-actions .btn,
+.action-row .btn {
+  flex: 1;
+}
+
+.success-card {
+  background: linear-gradient(180deg, #F0FDF4, #FFFFFF);
+  border: 2px solid #86EFAC;
+  text-align: center;
+}
+
+.success-stars {
+  font-size: 1.8rem;
+  margin-bottom: 6px;
+}
+
+.success-title {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  color: #166534;
+}
+
+.success-text {
+  margin: 0 0 8px;
+  font-size: 0.94rem;
+}
+
+/* FREE MODE TOOLS */
+.tool-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tool-mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: #FFFFFF;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tool-mode-btn.active {
+  border-color: var(--accent);
+  background: #F0FDFA;
+}
+
+.tool-icon {
+  font-size: 1.5rem;
+}
+
+.tool-mode-btn strong {
+  display: block;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.tool-mode-btn small {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.mini-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.swatch-group {
+  display: flex;
+  gap: 9px;
+}
+
+.swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.swatch:hover { transform: scale(1.08); }
+.swatch.active {
+  border-color: var(--ink);
+  transform: scale(1.12);
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip-btn:hover {
+  border-color: var(--accent);
+  background: #F0FDFA;
+}
+
+.live-measure {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #F8FAFC;
+  border: 1.5px solid var(--border-strong);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* STAGE & BOARD */
+.canvas-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.info-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 15px;
+  box-shadow: var(--shadow);
+}
+
+.info-ribbon-main {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ribbon-title {
+  font-weight: 800;
+  color: var(--accent-hover);
+  font-size: 0.98rem;
+}
+
+.ribbon-desc {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.grid-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.grid-select-label {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.grid-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.board-wrapper {
+  position: relative;
+  background: var(--bg-board);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+#mainBoard {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 860 / 580;
+  cursor: crosshair;
+}
+
+/* MINI 2D OVERLAY */
+.mini-2d-card {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255, 253, 249, 0.94);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 10px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  pointer-events: none;
+}
+
+.mini-2d-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.mini-2d-row {
+  display: flex;
+  gap: 8px;
+}
+
+.mini-2d-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.mini-2d-box svg {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.mini-2d-box span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.cursor-pill {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(30, 41, 59, 0.9);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* COMPARE 3-IN-1 VIEW */
+.compare-view {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.compare-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.compare-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.compare-card {
+  background: #FFFFFF;
+  border: 2px solid var(--border);
+  border-radius: 13px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.compare-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.compare-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.compare-card-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.compare-card svg {
+  width: 100%;
+  height: auto;
+  background: var(--bg-board);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.compare-points {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 0.83rem;
+  color: var(--ink);
+}
+
+.compare-points li {
+  margin-bottom: 4px;
+}
+
+.compare-points mark {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 800;
+}
+
+/* SVG ANIMATIONS */
+@keyframes pulseRing {
+  0% { transform: scale(0.92); opacity: 0.95; }
+  50% { transform: scale(1.22); opacity: 0.35; }
+  100% { transform: scale(0.92); opacity: 0.95; }
+}
+
+.pulse-target {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseRing 1.4s ease-in-out infinite;
+}
+
+.voxel-face {
+  cursor: pointer;
+  transition: filter 0.12s ease;
+}
+
+.voxel-face:hover {
+  filter: brightness(1.08);
+}
+
+.grid-node-hit {
+  cursor: pointer;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mini-2d-card {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 10px;
+  }
+  .mode-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .mode-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 0.84rem;
+  }
+  .a11y-text {
+    display: none;
+  }
+}
+
+/* STAMPA SCHEDA DI LAVORO */
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+  .topbar,
+  .side-panel,
+  .projection-bar,
+  .grid-controls,
+  .cursor-pill,
+  .compare-header button {
+    display: none !important;
+  }
+  .workspace {
+    display: block;
+  }
+  .info-ribbon {
+    border: 1px solid #000;
+    box-shadow: none;
+    margin-bottom: 10px;
+  }
+  .board-wrapper {
+    border: 1.5px solid #000;
+    box-shadow: none;
+  }
+}
+
+</style>
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -431,8 +1585,2573 @@
     </main>
   </div>
 
-  <script src="projections.js"></script>
-  <script src="exercises.js"></script>
-  <script src="app.js"></script>
+  <script>
+// projections.js — Motore matematico e grafico delle 3 assonometrie scolastiche
+
+const DEG = Math.PI / 180;
+
+const PROJECTIONS = {
+  isometric: {
+    id: 'isometric',
+    name: 'Assonometria Isometrica',
+    shortName: 'Isometrica',
+    badge: '30° / 30°',
+    desc: 'Assi X e Y inclinati di 30° rispetto alla linea orizzontale. Tutte le misure restano uguali (1 : 1 : 1).',
+    speechDesc: 'Assonometria isometrica. Gli assi X e Y sono inclinati di 30 gradi. Tutte le misure restano uguali.',
+    angleX: 30,
+    angleY: 30,
+    scaleX: 1,
+    scaleY: 1,
+    scaleZ: 1,
+    ux: { x: -Math.cos(30 * DEG), y: -Math.sin(30 * DEG) },
+    uy: { x: Math.cos(30 * DEG), y: -Math.sin(30 * DEG) },
+    uz: { x: 0, y: -1 },
+    squadraLabel: 'Squadra 30°/60° (lato 30°)'
+  },
+  cavalier: {
+    id: 'cavalier',
+    name: 'Assonometria Cavaliera',
+    shortName: 'Cavaliera',
+    badge: '0° / 45°',
+    desc: 'Asse X orizzontale (0°), faccia frontale in vera forma. Asse Y a 45° con misure DIMEZZATE (÷ 2).',
+    speechDesc: 'Assonometria cavaliera. L asse X è orizzontale e la faccia davanti è dritta. L asse Y va a 45 gradi e le sue misure si dimezzano.',
+    angleX: 0,
+    angleY: 45,
+    scaleX: 1,
+    scaleY: 0.5,
+    scaleZ: 1,
+    ux: { x: -1, y: 0 },
+    uy: { x: 0.5 * Math.cos(45 * DEG), y: -0.5 * Math.sin(45 * DEG) },
+    uz: { x: 0, y: -1 },
+    squadraLabel: 'Squadra 45° (profondità ÷ 2)'
+  },
+  monometric: {
+    id: 'monometric',
+    name: 'Assonometria Monometrica',
+    shortName: 'Monometrica',
+    badge: '30° / 60°',
+    desc: 'Asse X a 30° e asse Y a 60°: tra loro formano 90° veri! La base non si deforma e le misure restano uguali (1 : 1 : 1).',
+    speechDesc: 'Assonometria monometrica. L asse X è a 30 gradi e l asse Y è a 60 gradi. La base forma un angolo retto di 90 gradi e tutte le misure restano uguali.',
+    angleX: 30,
+    angleY: 60,
+    scaleX: 1,
+    scaleY: 1,
+    scaleZ: 1,
+    ux: { x: -Math.cos(30 * DEG), y: -Math.sin(30 * DEG) },
+    uy: { x: Math.cos(60 * DEG), y: -Math.sin(60 * DEG) },
+    uz: { x: 0, y: -1 },
+    squadraLabel: 'Squadra 30°/60° (base a 90°)'
+  }
+};
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function svgEl(tag, attrs = {}, parent = null) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  if (parent) parent.appendChild(el);
+  return el;
+}
+
+function cloneBasis(proj) {
+  return {
+    ux: { ...proj.ux },
+    uy: { ...proj.uy },
+    uz: { ...proj.uz }
+  };
+}
+
+function lerpBasis(a, b, t) {
+  return {
+    ux: { x: a.ux.x + (b.ux.x - a.ux.x) * t, y: a.ux.y + (b.ux.y - a.ux.y) * t },
+    uy: { x: a.uy.x + (b.uy.x - a.uy.x) * t, y: a.uy.y + (b.uy.y - a.uy.y) * t },
+    uz: { x: a.uz.x + (b.uz.x - a.uz.x) * t, y: a.uz.y + (b.uz.y - a.uz.y) * t }
+  };
+}
+
+function project3D(pt, basis, origin, scale) {
+  const [x, y, z] = pt;
+  return {
+    x: origin.x + (x * basis.ux.x + y * basis.uy.x + z * basis.uz.x) * scale,
+    y: origin.y + (x * basis.ux.y + y * basis.uy.y + z * basis.uz.y) * scale
+  };
+}
+
+/**
+ * Disegna la griglia isometrica completa su tutta la lavagna SVG,
+ * perfettamente allineata all'origine O e al passo `scale`.
+ */
+function renderIsometricGrid(layer, width, height, origin, scale, opacity = 1) {
+  layer.innerHTML = '';
+  if (opacity <= 0.01) return;
+
+  const g = svgEl('g', { opacity: opacity }, layer);
+  const cos30 = Math.cos(30 * DEG);
+  const sin30 = Math.sin(30 * DEG);
+  const dx = cos30 * scale; // passo orizzontale tra colonne verticali
+  const dy = sin30 * scale; // passo verticale corrispondente a 30°
+
+  // Linee verticali
+  const colsLeft = Math.ceil(origin.x / dx) + 2;
+  const colsRight = Math.ceil((width - origin.x) / dx) + 2;
+  for (let i = -colsLeft; i <= colsRight; i++) {
+    const x = origin.x + i * dx;
+    if (x < -10 || x > width + 10) continue;
+    svgEl('line', {
+      x1: x.toFixed(1),
+      y1: 0,
+      x2: x.toFixed(1),
+      y2: height,
+      stroke: '#CBD5E1',
+      'stroke-width': i === 0 ? '1.3' : '0.85',
+      'stroke-opacity': i === 0 ? '0.65' : '0.52'
+    }, g);
+  }
+
+  // Fascio di linee a +30° (parallele a Y isometrico) e -30° (parallele a X isometrico)
+  // Passano per (origin.x, origin.y + k * scale)
+  const kMin = -Math.ceil((origin.y + height) / scale) - 6;
+  const kMax = Math.ceil((height - origin.y + width) / scale) + 6;
+  const span = Math.max(width, height) * 1.4;
+
+  for (let k = kMin; k <= kMax; k++) {
+    const cy = origin.y + k * scale;
+
+    // Parallela a Y (+30° salendo a destra: slope = -tan(30°))
+    const x1a = origin.x - span * cos30;
+    const y1a = cy + span * sin30;
+    const x2a = origin.x + span * cos30;
+    const y2a = cy - span * sin30;
+    svgEl('line', {
+      x1: x1a.toFixed(1), y1: y1a.toFixed(1),
+      x2: x2a.toFixed(1), y2: y2a.toFixed(1),
+      stroke: '#CBD5E1',
+      'stroke-width': '0.85',
+      'stroke-opacity': '0.52'
+    }, g);
+
+    // Parallela a X (+30° salendo a sinistra: slope = +tan(30°))
+    const x1b = origin.x - span * cos30;
+    const y1b = cy - span * sin30;
+    const x2b = origin.x + span * cos30;
+    const y2b = cy + span * sin30;
+    svgEl('line', {
+      x1: x1b.toFixed(1), y1: y1b.toFixed(1),
+      x2: x2b.toFixed(1), y2: y2b.toFixed(1),
+      stroke: '#CBD5E1',
+      'stroke-width': '0.85',
+      'stroke-opacity': '0.52'
+    }, g);
+  }
+}
+
+/**
+ * Disegna il piano di base (X-Y) adattato alla proiezione corrente,
+ * molto utile per vedere il piano d'appoggio (quadretti 1x1) in Cavaliera e Monometrica.
+ */
+function renderProjectionGrid(layer, basis, origin, scale, maxUnits = 6, showFull = true) {
+  layer.innerHTML = '';
+  if (!showFull) return;
+
+  const g = svgEl('g', {}, layer);
+
+  // Riempimento morbido del piano base XY [0..maxUnits]
+  const p00 = project3D([0, 0, 0], basis, origin, scale);
+  const pX0 = project3D([maxUnits, 0, 0], basis, origin, scale);
+  const pXY = project3D([maxUnits, maxUnits, 0], basis, origin, scale);
+  const p0Y = project3D([0, maxUnits, 0], basis, origin, scale);
+
+  svgEl('polygon', {
+    points: `${p00.x},${p00.y} ${pX0.x},${pX0.y} ${pXY.x},${pXY.y} ${p0Y.x},${p0Y.y}`,
+    fill: '#0F766E',
+    'fill-opacity': '0.045'
+  }, g);
+
+  // Linee parallele a X e Y sul piano di base z = 0
+  for (let i = 0; i <= maxUnits; i++) {
+    const a1 = project3D([i, 0, 0], basis, origin, scale);
+    const a2 = project3D([i, maxUnits, 0], basis, origin, scale);
+    svgEl('line', {
+      x1: a1.x, y1: a1.y, x2: a2.x, y2: a2.y,
+      stroke: '#0F766E',
+      'stroke-opacity': i === 0 ? '0.35' : '0.26',
+      'stroke-width': i === 0 ? '1.3' : '1'
+    }, g);
+
+    const b1 = project3D([0, i, 0], basis, origin, scale);
+    const b2 = project3D([maxUnits, i, 0], basis, origin, scale);
+    svgEl('line', {
+      x1: b1.x, y1: b1.y, x2: b2.x, y2: b2.y,
+      stroke: '#0F766E',
+      'stroke-opacity': i === 0 ? '0.35' : '0.26',
+      'stroke-width': i === 0 ? '1.3' : '1'
+    }, g);
+  }
+
+  // Piccoli nodi guida sul piano base
+  for (let x = 0; x <= maxUnits; x++) {
+    for (let y = 0; y <= maxUnits; y++) {
+      const p = project3D([x, y, 0], basis, origin, scale);
+      svgEl('circle', {
+        cx: p.x, cy: p.y, r: 2.1,
+        fill: '#0F766E',
+        'fill-opacity': '0.4'
+      }, g);
+    }
+  }
+}
+
+/**
+ * Disegna la linea orizzontale di riferimento, gli assi colorati X, Y, Z con tacche graduate
+ * e le etichette chiare.
+ */
+function renderAxes(layer, basis, origin, scale, projMeta, axisLength = 6.2) {
+  layer.innerHTML = '';
+  const g = svgEl('g', {}, layer);
+
+  // Linea orizzontale di appoggio squadre passante per O
+  svgEl('line', {
+    x1: origin.x - 320,
+    y1: origin.y,
+    x2: origin.x + 320,
+    y2: origin.y,
+    stroke: '#64748B',
+    'stroke-width': '1.2',
+    'stroke-dasharray': '6 5',
+    'stroke-opacity': '0.65'
+  }, g);
+
+  const axes = [
+    { key: 'X', vec: basis.ux, color: '#DC2626', marker: 'url(#arrowX)', label: 'X', units: axisLength, dx: -16, dy: 4 },
+    { key: 'Y', vec: basis.uy, color: '#2563EB', marker: 'url(#arrowY)', label: 'Y', units: axisLength, dx: 14, dy: 4 },
+    { key: 'Z', vec: basis.uz, color: '#16A34A', marker: 'url(#arrowZ)', label: 'Z', units: 5.7, dx: 14, dy: -4 }
+  ];
+
+  for (const ax of axes) {
+    const endX = origin.x + ax.vec.x * ax.units * scale;
+    const endY = origin.y + ax.vec.y * ax.units * scale;
+
+    svgEl('line', {
+      x1: origin.x, y1: origin.y,
+      x2: endX, y2: endY,
+      stroke: ax.color,
+      'stroke-width': '2.6',
+      'stroke-linecap': 'round',
+      'marker-end': ax.marker
+    }, g);
+
+    // Tacche unità 1..5
+    const len = Math.hypot(ax.vec.x, ax.vec.y) || 1;
+    const perpX = -ax.vec.y / len;
+    const perpY = ax.vec.x / len;
+
+    for (let u = 1; u <= 5; u++) {
+      const tx = origin.x + ax.vec.x * u * scale;
+      const ty = origin.y + ax.vec.y * u * scale;
+      svgEl('line', {
+        x1: tx - perpX * 4, y1: ty - perpY * 4,
+        x2: tx + perpX * 4, y2: ty + perpY * 4,
+        stroke: ax.color,
+        'stroke-width': '1.8'
+      }, g);
+
+      // Numerini sulle tacche per facilitare il conteggio
+      const numX = tx + (ax.key === 'Z' ? -15 : perpX * (ax.key === 'X' ? -13 : 13));
+      const numY = ty + (ax.key === 'Z' ? 4 : perpY * (ax.key === 'X' ? -13 : 13) + 4);
+      const numText = svgEl('text', {
+        x: numX,
+        y: numY,
+        fill: ax.color,
+        'font-size': '11',
+        'font-weight': '700',
+        'text-anchor': 'middle',
+        'opacity': '0.85'
+      }, g);
+      numText.textContent = String(u);
+    }
+
+    // Badge lettera asse
+    const lx = endX + ax.dx;
+    const ly = endY + ax.dy;
+    svgEl('circle', {
+      cx: lx, cy: ly - 4, r: 12,
+      fill: '#FFFFFF',
+      stroke: ax.color,
+      'stroke-width': '2'
+    }, g);
+    const lbl = svgEl('text', {
+      x: lx, y: ly,
+      fill: ax.color,
+      'font-size': '13',
+      'font-weight': '800',
+      'text-anchor': 'middle'
+    }, g);
+    lbl.textContent = ax.label;
+  }
+
+  // Punto origine O
+  svgEl('circle', {
+    cx: origin.x, cy: origin.y, r: 5.5,
+    fill: '#1E293B',
+    stroke: '#FFFFFF',
+    'stroke-width': '2'
+  }, g);
+  const oLbl = svgEl('text', {
+    x: origin.x,
+    y: origin.y + 21,
+    fill: '#1E293B',
+    'font-size': '13',
+    'font-weight': '800',
+    'text-anchor': 'middle'
+  }, g);
+  oLbl.textContent = 'O';
+}
+
+/**
+ * Disegna gli archi degli angoli e una rappresentazione didattica semitrasparente
+ * delle squadre appoggiate alla linea orizzontale passante per O.
+ */
+function renderSquadre(layer, origin, projId, visible = true) {
+  layer.innerHTML = '';
+  if (!visible) return;
+
+  const proj = PROJECTIONS[projId];
+  const g = svgEl('g', {}, layer);
+
+  // Squadra stilizzata semitrasparente a destra (per asse Y)
+  const rArc = 58;
+
+  // Arco sinistro (asse X rispetto all'orizzontale sinistra)
+  if (proj.angleX > 0) {
+    const aRad = proj.angleX * DEG;
+    const sx = origin.x - rArc;
+    const sy = origin.y;
+    const ex = origin.x - rArc * Math.cos(aRad);
+    const ey = origin.y - rArc * Math.sin(aRad);
+    svgEl('path', {
+      d: `M ${origin.x} ${origin.y} L ${sx} ${sy} A ${rArc} ${rArc} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)} Z`,
+      fill: '#DC2626',
+      'fill-opacity': '0.11',
+      stroke: '#DC2626',
+      'stroke-width': '1.6',
+      'stroke-opacity': '0.75'
+    }, g);
+
+    const mid = (proj.angleX / 2) * DEG;
+    const tx = origin.x - (rArc + 20) * Math.cos(mid);
+    const ty = origin.y - (rArc + 20) * Math.sin(mid) + 4;
+    const t = svgEl('text', {
+      x: tx, y: ty, fill: '#B91C1C',
+      'font-size': '13', 'font-weight': '800', 'text-anchor': 'middle'
+    }, g);
+    t.textContent = `${proj.angleX}°`;
+  } else {
+    // Cavaliera: X è a 0° orizzontale
+    const t = svgEl('text', {
+      x: origin.x - 76, y: origin.y + 18, fill: '#B91C1C',
+      'font-size': '12', 'font-weight': '800', 'text-anchor': 'middle'
+    }, g);
+    t.textContent = '0° (orizzontale)';
+  }
+
+  // Arco destro (asse Y rispetto all'orizzontale destra)
+  if (proj.angleY > 0) {
+    const aRad = proj.angleY * DEG;
+    const sx = origin.x + rArc;
+    const sy = origin.y;
+    const ex = origin.x + rArc * Math.cos(aRad);
+    const ey = origin.y - rArc * Math.sin(aRad);
+    svgEl('path', {
+      d: `M ${origin.x} ${origin.y} L ${sx} ${sy} A ${rArc} ${rArc} 0 0 0 ${ex.toFixed(1)} ${ey.toFixed(1)} Z`,
+      fill: '#2563EB',
+      'fill-opacity': '0.11',
+      stroke: '#2563EB',
+      'stroke-width': '1.6',
+      'stroke-opacity': '0.75'
+    }, g);
+
+    const mid = (proj.angleY / 2) * DEG;
+    const tx = origin.x + (rArc + 22) * Math.cos(mid);
+    const ty = origin.y - (rArc + 22) * Math.sin(mid) + 4;
+    const t = svgEl('text', {
+      x: tx, y: ty, fill: '#1D4ED8',
+      'font-size': '13', 'font-weight': '800', 'text-anchor': 'middle'
+    }, g);
+    t.textContent = `${proj.angleY}°`;
+  }
+
+  // In Monometrica evidenziamo anche l'angolo retto di 90° tra X e Y!
+  if (projId === 'monometric') {
+    const sq = 22;
+    const p1 = { x: origin.x + proj.ux.x * sq, y: origin.y + proj.ux.y * sq };
+    const p2 = { x: origin.x + (proj.ux.x + proj.uy.x) * sq, y: origin.y + (proj.ux.y + proj.uy.y) * sq };
+    const p3 = { x: origin.x + proj.uy.x * sq, y: origin.y + proj.uy.y * sq };
+    svgEl('polyline', {
+      points: `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`,
+      fill: 'none',
+      stroke: '#0F766E',
+      'stroke-width': '2'
+    }, g);
+    const rt = svgEl('text', {
+      x: origin.x - 10, y: origin.y - 35, fill: '#0F766E',
+      'font-size': '12', 'font-weight': '800', 'text-anchor': 'middle'
+    }, g);
+    rt.textContent = '90°';
+  }
+
+  // Piccola squadra illustrata appoggiata in basso a destra come promemoria visivo
+  const sqX = origin.x + 125;
+  const sqY = origin.y;
+  if (projId === 'cavalier') {
+    // Squadra 45°
+    svgEl('polygon', {
+      points: `${sqX},${sqY} ${sqX + 95},${sqY} ${sqX + 95},${sqY - 95}`,
+      fill: '#F59E0B',
+      'fill-opacity': '0.13',
+      stroke: '#D97706',
+      'stroke-width': '1.6',
+      'stroke-linejoin': 'round'
+    }, g);
+    svgEl('polygon', {
+      points: `${sqX + 36},${sqY - 14} ${sqX + 82},${sqY - 14} ${sqX + 82},${sqY - 60}`,
+      fill: '#FCFBF7',
+      stroke: '#D97706',
+      'stroke-width': '1'
+    }, g);
+    const lbl = svgEl('text', {
+      x: sqX + 52, y: sqY + 18, fill: '#B45309',
+      'font-size': '11.5', 'font-weight': '800', 'text-anchor': 'middle'
+    }, g);
+    lbl.textContent = 'Squadra 45°';
+  } else {
+    // Squadra 30°/60°
+    const w = projId === 'isometric' ? 115 : 68;
+    const h = projId === 'isometric' ? 66 : 118;
+    svgEl('polygon', {
+      points: `${sqX},${sqY} ${sqX + w},${sqY} ${sqX + w},${sqY - h}`,
+      fill: '#0EA5E9',
+      'fill-opacity': '0.12',
+      stroke: '#0284C7',
+      'stroke-width': '1.6',
+      'stroke-linejoin': 'round'
+    }, g);
+    const lbl = svgEl('text', {
+      x: sqX + w * 0.55, y: sqY + 18, fill: '#0369A1',
+      'font-size': '11.5', 'font-weight': '800', 'text-anchor': 'middle'
+    }, g);
+    lbl.textContent = projId === 'isometric' ? 'Squadra 30°/60° (su 30°)' : 'Squadra 30°/60° (su 60°)';
+  }
+}
+
+/**
+ * Classifica l'asse di un segmento 3D (usato per colorare automaticamente X, Y, Z)
+ */
+function classifySegmentAxis(p1, p2) {
+  const dx = Math.abs(p2[0] - p1[0]);
+  const dy = Math.abs(p2[1] - p1[1]);
+  const dz = Math.abs(p2[2] - p1[2]);
+  const eps = 1e-4;
+  if (dx > eps && dy < eps && dz < eps) return { axis: 'X', color: '#DC2626', length: dx };
+  if (dy > eps && dx < eps && dz < eps) return { axis: 'Y', color: '#2563EB', length: dy };
+  if (dz > eps && dx < eps && dy < eps) return { axis: 'Z', color: '#16A34A', length: dz };
+  const len = Math.hypot(dx, dy, dz);
+  return { axis: 'obliquo', color: '#7C3AED', length: len };
+}
+
+
+// exercises.js — Solidi esplorabili, percorsi guidati passo-passo e preset cubetti
+
+const FACE_COLORS = {
+  top: '#FEF08A',      // Giallo caldo morbido (faccia superiore Z)
+  left: '#FECACA',     // Rosso pastello morbido (faccia lato X)
+  right: '#BFDBFE',    // Blu pastello morbido (faccia lato Y)
+  roof1: '#FDBA74',    // Arancio tetto
+  roof2: '#FED7AA',    // Arancio chiaro tetto
+  pyramid1: '#FCA5A5',
+  pyramid2: '#93C5FD',
+  pyramid3: '#FDE68A',
+  pyramid4: '#C4B5FD'
+};
+
+/**
+ * Genera i dati geometrici (facce e spigoli) per i solidi nella modalità Esplora
+ */
+const EXPLORE_SOLIDS = [
+  {
+    id: 'box',
+    name: 'Cubo / Parallelepipedo',
+    icon: '📦',
+    defaultDims: { x: 3, y: 3, z: 3 },
+    build(lx, ly, lz) {
+      const faces = [
+        { pts: [[0,0,0],[lx,0,0],[lx,0,lz],[0,0,lz]], fill: FACE_COLORS.left, name: 'frontX' },
+        { pts: [[0,0,0],[0,ly,0],[0,ly,lz],[0,0,lz]], fill: FACE_COLORS.right, name: 'frontY' },
+        { pts: [[0,0,lz],[lx,0,lz],[lx,ly,lz],[0,ly,lz]], fill: FACE_COLORS.top, name: 'top' }
+      ];
+      const visibleEdges = [
+        [[0,0,0],[lx,0,0]],
+        [[0,0,0],[0,ly,0]],
+        [[0,0,0],[0,0,lz]],
+        [[lx,0,0],[lx,0,lz]],
+        [[0,ly,0],[0,ly,lz]],
+        [[0,0,lz],[lx,0,lz]],
+        [[0,0,lz],[0,ly,lz]],
+        [[lx,0,lz],[lx,ly,lz]],
+        [[0,ly,lz],[lx,ly,lz]]
+      ];
+      const hiddenEdges = [
+        [[lx,0,0],[lx,ly,0]],
+        [[0,ly,0],[lx,ly,0]],
+        [[lx,ly,0],[lx,ly,lz]]
+      ];
+      const front2D = [{ type: 'rect', x: 0, y: 0, w: lx, h: lz }];
+      const top2D = [{ type: 'rect', x: 0, y: 0, w: lx, h: ly }];
+      return { faces, visibleEdges, hiddenEdges, front2D, top2D };
+    }
+  },
+  {
+    id: 'step',
+    name: 'Gradino a L',
+    icon: '🪜',
+    defaultDims: { x: 4, y: 3, z: 3 },
+    build(lx, ly, lz) {
+      const xMid = Math.max(0.5, Math.round(lx) / 2);
+      const zMid = Math.max(0.5, Math.round(lz) / 2);
+
+      // Facce visibili in ordine dal retro al fronte
+      const faces = [
+        // Pedata superiore (blocco alto a sinistra xMid..lx)
+        { pts: [[xMid,0,lz],[lx,0,lz],[lx,ly,lz],[xMid,ly,lz]], fill: FACE_COLORS.top },
+        // Alzata del gradino (x = xMid, z = zMid..lz)
+        { pts: [[xMid,0,zMid],[xMid,ly,zMid],[xMid,ly,lz],[xMid,0,lz]], fill: FACE_COLORS.right },
+        // Pedata bassa (x = 0..xMid, z = zMid)
+        { pts: [[0,0,zMid],[xMid,0,zMid],[xMid,ly,zMid],[0,ly,zMid]], fill: FACE_COLORS.top },
+        // Faccia laterale destra bassa (x = 0, z = 0..zMid)
+        { pts: [[0,0,0],[0,ly,0],[0,ly,zMid],[0,0,zMid]], fill: FACE_COLORS.right },
+        // Faccia anteriore a L (y = 0)
+        { pts: [[0,0,0],[lx,0,0],[lx,0,lz],[xMid,0,lz],[xMid,0,zMid],[0,0,zMid]], fill: FACE_COLORS.left }
+      ];
+
+      const visibleEdges = [
+        // Base visibile
+        [[0,0,0],[lx,0,0]],
+        [[0,0,0],[0,ly,0]],
+        // Verticali visibili
+        [[0,0,0],[0,0,zMid]],
+        [[0,ly,0],[0,ly,zMid]],
+        [[lx,0,0],[lx,0,lz]],
+        [[xMid,0,zMid],[xMid,0,lz]],
+        [[xMid,ly,zMid],[xMid,ly,lz]],
+        // Orizzontali gradino basso
+        [[0,0,zMid],[xMid,0,zMid]],
+        [[0,0,zMid],[0,ly,zMid]],
+        [[0,ly,zMid],[xMid,ly,zMid]],
+        [[xMid,0,zMid],[xMid,ly,zMid]],
+        // Orizzontali gradino alto
+        [[xMid,0,lz],[lx,0,lz]],
+        [[xMid,0,lz],[xMid,ly,lz]],
+        [[lx,0,lz],[lx,ly,lz]],
+        [[xMid,ly,lz],[lx,ly,lz]]
+      ];
+
+      const hiddenEdges = [
+        [[lx,0,0],[lx,ly,0]],
+        [[0,ly,0],[lx,ly,0]],
+        [[lx,ly,0],[lx,ly,lz]]
+      ];
+
+      const front2D = [
+        { type: 'polygon', pts: [[0,0],[lx,0],[lx,lz],[xMid,lz],[xMid,zMid],[0,zMid]] }
+      ];
+      const top2D = [
+        { type: 'rect', x: 0, y: 0, w: lx, h: ly },
+        { type: 'line', x1: xMid, y1: 0, x2: xMid, y2: ly }
+      ];
+      return { faces, visibleEdges, hiddenEdges, front2D, top2D };
+    }
+  },
+  {
+    id: 'house',
+    name: 'Casetta (Prisma)',
+    icon: '🏠',
+    defaultDims: { x: 4, y: 3, z: 4 },
+    build(lx, ly, lz) {
+      const zw = +(lz * 0.58).toFixed(2);
+      const xm = lx / 2;
+
+      const faces = [
+        // Falda sinistra tetto (disegnata prima, dietro al colmo)
+        { pts: [[lx,0,zw],[lx,ly,zw],[xm,ly,lz],[xm,0,lz]], fill: FACE_COLORS.roof2, checkFacing: true },
+        // Falda destra tetto (verso osservatore)
+        { pts: [[0,0,zw],[0,ly,zw],[xm,ly,lz],[xm,0,lz]], fill: FACE_COLORS.roof1 },
+        // Parete destra (x = 0)
+        { pts: [[0,0,0],[0,ly,0],[0,ly,zw],[0,0,zw]], fill: FACE_COLORS.right },
+        // Facciata pentagonale frontale (y = 0)
+        { pts: [[0,0,0],[lx,0,0],[lx,0,zw],[xm,0,lz],[0,0,zw]], fill: FACE_COLORS.left }
+      ];
+
+      const visibleEdges = [
+        [[0,0,0],[lx,0,0]],
+        [[0,0,0],[0,ly,0]],
+        [[0,0,0],[0,0,zw]],
+        [[lx,0,0],[lx,0,zw]],
+        [[0,ly,0],[0,ly,zw]],
+        [[0,0,zw],[0,ly,zw]],
+        [[0,0,zw],[xm,0,lz]],
+        [[lx,0,zw],[xm,0,lz]],
+        [[xm,0,lz],[xm,ly,lz]],
+        [[0,ly,zw],[xm,ly,lz]],
+        [[lx,0,zw],[lx,ly,zw]],
+        [[lx,ly,zw],[xm,ly,lz]]
+      ];
+
+      const hiddenEdges = [
+        [[lx,0,0],[lx,ly,0]],
+        [[0,ly,0],[lx,ly,0]],
+        [[lx,ly,0],[lx,ly,zw]]
+      ];
+
+      const front2D = [
+        { type: 'polygon', pts: [[0,0],[lx,0],[lx,zw],[xm,lz],[0,zw]] }
+      ];
+      const top2D = [
+        { type: 'rect', x: 0, y: 0, w: lx, h: ly },
+        { type: 'line', x1: xm, y1: 0, x2: xm, y2: ly }
+      ];
+      return { faces, visibleEdges, hiddenEdges, front2D, top2D };
+    }
+  },
+  {
+    id: 'pyramid',
+    name: 'Piramide',
+    icon: '🔺',
+    defaultDims: { x: 4, y: 4, z: 4 },
+    build(lx, ly, lz) {
+      const apex = [lx / 2, ly / 2, lz];
+      const faces = [
+        // Facce posteriori (solo se rivolte verso chi guarda)
+        { pts: [[lx,0,0],[lx,ly,0], apex], fill: FACE_COLORS.pyramid3, checkFacing: true },
+        { pts: [[lx,ly,0],[0,ly,0], apex], fill: FACE_COLORS.pyramid4, checkFacing: true },
+        // Facce anteriori
+        { pts: [[0,0,0],[lx,0,0], apex], fill: FACE_COLORS.pyramid1 },
+        { pts: [[0,0,0],[0,ly,0], apex], fill: FACE_COLORS.pyramid2 }
+      ];
+
+      const visibleEdges = [
+        [[0,0,0],[lx,0,0]],
+        [[0,0,0],[0,ly,0]],
+        [[0,0,0], apex],
+        [[lx,0,0], apex],
+        [[0,ly,0], apex]
+      ];
+
+      const hiddenEdges = [
+        [[lx,0,0],[lx,ly,0]],
+        [[0,ly,0],[lx,ly,0]],
+        [[lx,ly,0], apex],
+        // Altezza interna fino al centro base
+        [[lx/2, ly/2, 0], apex]
+      ];
+
+      const front2D = [
+        { type: 'polygon', pts: [[0,0],[lx,0],[lx/2,lz]] }
+      ];
+      const top2D = [
+        { type: 'rect', x: 0, y: 0, w: lx, h: ly },
+        { type: 'line', x1: 0, y1: 0, x2: lx, y2: ly },
+        { type: 'line', x1: lx, y1: 0, x2: 0, y2: ly }
+      ];
+      return { faces, visibleEdges, hiddenEdges, front2D, top2D };
+    }
+  }
+];
+
+/**
+ * Helper per costruire i passi di un parallelepipedo / cubo guidato
+ */
+function buildBoxSteps(lx, ly, lz, labelName) {
+  return [
+    {
+      phase: '1 · Base',
+      title: `Larghezza sull'asse X (${lx} unità)`,
+      instruction: `Parti dall'origine O (punto A) e clicca sul punto B lungo la linea ROSSA di ${lx} quadretti.`,
+      from: [0, 0, 0],
+      to: [lx, 0, 0],
+      dashed: false,
+      axis: 'X'
+    },
+    {
+      phase: '1 · Base',
+      title: `Profondità sull'asse Y (${ly} unità)`,
+      instruction: `Parti dall'origine O (punto A) e vai lungo la linea BLU fino al punto B.`,
+      cavalierTip: `In Cavaliera l'asse Y si dimezza! ${ly} ÷ 2 = ${(ly / 2).toString().replace('.', ',')} unità sulla diagonale a 45°.`,
+      from: [0, 0, 0],
+      to: [0, ly, 0],
+      dashed: false,
+      axis: 'Y'
+    },
+    {
+      phase: '1 · Base',
+      title: 'Chiudi la base (parallela a Y)',
+      instruction: `Dal punto A, traccia una linea parallela all'asse BLU fino al punto B. Questo spigolo starà dietro (tratteggiato).`,
+      cavalierTip: `Anche questa linea è parallela a Y, quindi è inclinata di 45° e dimezzata!`,
+      from: [lx, 0, 0],
+      to: [lx, ly, 0],
+      dashed: true,
+      axis: 'Y'
+    },
+    {
+      phase: '1 · Base',
+      title: 'Chiudi la base (parallela a X)',
+      instruction: `Unisci il punto A al punto B con una linea parallela all'asse ROSSO. La base è finita!`,
+      from: [0, ly, 0],
+      to: [lx, ly, 0],
+      dashed: true,
+      axis: 'X'
+    },
+    {
+      phase: '2 · Altezze',
+      title: `Alza lo spigolo davanti (Z = ${lz})`,
+      instruction: `Dall'origine O (punto A), sali dritto in verticale lungo l'asse VERDE per ${lz} quadretti fino a B.`,
+      from: [0, 0, 0],
+      to: [0, 0, lz],
+      dashed: false,
+      axis: 'Z'
+    },
+    {
+      phase: '2 · Altezze',
+      title: 'Alza lo spigolo a sinistra',
+      instruction: `Dal punto A a sinistra, sali dritto verso l'alto di ${lz} quadretti fino al punto B.`,
+      from: [lx, 0, 0],
+      to: [lx, 0, lz],
+      dashed: false,
+      axis: 'Z'
+    },
+    {
+      phase: '2 · Altezze',
+      title: 'Alza lo spigolo a destra',
+      instruction: `Dal punto A a destra, sali dritto verso l'alto di ${lz} quadretti fino al punto B.`,
+      from: [0, ly, 0],
+      to: [0, ly, lz],
+      dashed: false,
+      axis: 'Z'
+    },
+    {
+      phase: '2 · Altezze',
+      title: 'Alza lo spigolo nascosto dietro',
+      instruction: `Dal vertice posteriore A, sali in verticale fino a B. Poiché è nascosto dietro al solido, è tratteggiato!`,
+      from: [lx, ly, 0],
+      to: [lx, ly, lz],
+      dashed: true,
+      axis: 'Z'
+    },
+    {
+      phase: '3 · Tetto',
+      title: 'Chiudi la faccia in alto (lato X davanti)',
+      instruction: `Unisci la cima davanti (A) con quella a sinistra (B), parallelo all'asse ROSSO.`,
+      from: [0, 0, lz],
+      to: [lx, 0, lz],
+      dashed: false,
+      axis: 'X'
+    },
+    {
+      phase: '3 · Tetto',
+      title: 'Chiudi la faccia in alto (lato Y davanti)',
+      instruction: `Unisci la cima davanti (A) con quella a destra (B), parallelo all'asse BLU.`,
+      from: [0, 0, lz],
+      to: [0, ly, lz],
+      dashed: false,
+      axis: 'Y'
+    },
+    {
+      phase: '3 · Tetto',
+      title: 'Chiudi il lato dietro (parallelo a Y)',
+      instruction: `Quasi finito! Unisci A con B seguendo la direzione dell'asse BLU.`,
+      from: [lx, 0, lz],
+      to: [lx, ly, lz],
+      dashed: false,
+      axis: 'Y'
+    },
+    {
+      phase: '3 · Tetto',
+      title: `Ultimo spigolo del ${labelName}!`,
+      instruction: `Unisci gli ultimi due punti A e B per chiudere il tetto del solido!`,
+      from: [0, ly, lz],
+      to: [lx, ly, lz],
+      dashed: false,
+      axis: 'X'
+    }
+  ];
+}
+
+const GUIDED_EXERCISES = [
+  {
+    id: 'ex-cube',
+    title: 'Il mio primo Cubo',
+    subtitle: '3 × 3 × 3 unità · Base + Altezze + Tetto',
+    stars: '⭐',
+    completeText: 'Fantastico! Hai disegnato il tuo primo Cubo in assonometria!',
+    steps: buildBoxSteps(3, 3, 3, 'cubo'),
+    finalFaces: [
+      { pts: [[0,0,0],[3,0,0],[3,0,3],[0,0,3]], fill: FACE_COLORS.left },
+      { pts: [[0,0,0],[0,3,0],[0,3,3],[0,0,3]], fill: FACE_COLORS.right },
+      { pts: [[0,0,3],[3,0,3],[3,3,3],[0,3,3]], fill: FACE_COLORS.top }
+    ]
+  },
+  {
+    id: 'ex-box',
+    title: 'Parallelepipedo',
+    subtitle: '4 × 2 × 3 unità · Misure diverse su X, Y, Z',
+    stars: '⭐⭐',
+    completeText: 'Bravissimo! Ora sai usare misure diverse sui tre assi X, Y e Z!',
+    steps: buildBoxSteps(4, 2, 3, 'parallelepipedo'),
+    finalFaces: [
+      { pts: [[0,0,0],[4,0,0],[4,0,3],[0,0,3]], fill: FACE_COLORS.left },
+      { pts: [[0,0,0],[0,2,0],[0,2,3],[0,0,3]], fill: FACE_COLORS.right },
+      { pts: [[0,0,3],[4,0,3],[4,2,3],[0,2,3]], fill: FACE_COLORS.top }
+    ]
+  },
+  {
+    id: 'ex-step',
+    title: 'Il Gradino a L',
+    subtitle: '4 × 2 × 3 unità · Due altezze diverse',
+    stars: '⭐⭐⭐',
+    completeText: 'Grande! Hai costruito un solido composto con due altezze diverse!',
+    steps: [
+      {
+        phase: '1 · Base',
+        title: 'Lunghezza totale su X (4 unità)',
+        instruction: 'Parti da O (A) e arriva a 4 quadretti lungo l’asse ROSSO (B).',
+        from: [0,0,0], to: [4,0,0], dashed: false, axis: 'X'
+      },
+      {
+        phase: '1 · Base',
+        title: 'Profondità su Y (2 unità)',
+        instruction: 'Da O (A) vai di 2 unità lungo l’asse BLU fino a B.',
+        cavalierTip: 'In Cavaliera 2 unità su Y diventano 1 sola unità sul foglio (2 ÷ 2 = 1)!',
+        from: [0,0,0], to: [0,2,0], dashed: false, axis: 'Y'
+      },
+      {
+        phase: '2 · Gradino basso',
+        title: 'Altezza bassa davanti (1 unità)',
+        instruction: 'Sali da O (A) di 1 solo quadretto sull’asse VERDE fino a B.',
+        from: [0,0,0], to: [0,0,1], dashed: false, axis: 'Z'
+      },
+      {
+        phase: '2 · Gradino basso',
+        title: 'Altezza bassa a destra (1 unità)',
+        instruction: 'Dal punto A sali di 1 quadretto in verticale fino a B.',
+        from: [0,2,0], to: [0,2,1], dashed: false, axis: 'Z'
+      },
+      {
+        phase: '2 · Gradino basso',
+        title: 'Spigolo davanti del gradino basso',
+        instruction: 'Unisci A con B lungo la direzione BLU.',
+        from: [0,0,1], to: [0,2,1], dashed: false, axis: 'Y'
+      },
+      {
+        phase: '2 · Gradino basso',
+        title: 'Arriva a metà lunghezza (2 unità)',
+        instruction: 'Da A spostati di 2 unità verso sinistra (parallelo a X) fino a B.',
+        from: [0,0,1], to: [2,0,1], dashed: false, axis: 'X'
+      },
+      {
+        phase: '2 · Gradino basso',
+        title: 'Chiudi il piano del gradino basso',
+        instruction: 'Unisci A con B (parallelo a X) per il bordo destro del gradino.',
+        from: [0,2,1], to: [2,2,1], dashed: false, axis: 'X'
+      },
+      {
+        phase: '2 · Gradino basso',
+        title: 'Piega interna del gradino',
+        instruction: 'Unisci A con B (parallelo a Y) alla base dello scalino.',
+        from: [2,0,1], to: [2,2,1], dashed: false, axis: 'Y'
+      },
+      {
+        phase: '3 · Blocco alto',
+        title: 'Sali per lo scalino (davanti)',
+        instruction: 'Da A sali dritto di 2 quadretti fino ad altezza 3 (punto B).',
+        from: [2,0,1], to: [2,0,3], dashed: false, axis: 'Z'
+      },
+      {
+        phase: '3 · Blocco alto',
+        title: 'Sali per lo scalino (a destra)',
+        instruction: 'Da A sali dritto di 2 quadretti fino al punto B.',
+        from: [2,2,1], to: [2,2,3], dashed: false, axis: 'Z'
+      },
+      {
+        phase: '3 · Blocco alto',
+        title: 'Spigolo alto a sinistra (3 unità)',
+        instruction: 'Dall’angolo sinistro in basso (A), sali dritto di 3 quadretti fino a B.',
+        from: [4,0,0], to: [4,0,3], dashed: false, axis: 'Z'
+      },
+      {
+        phase: '3 · Blocco alto',
+        title: 'Chiudi il tetto in alto (1/4)',
+        instruction: 'Unisci A con B lungo la direzione BLU.',
+        from: [2,0,3], to: [2,2,3], dashed: false, axis: 'Y'
+      },
+      {
+        phase: '3 · Blocco alto',
+        title: 'Chiudi il tetto in alto (2/4)',
+        instruction: 'Unisci A con B lungo la direzione ROSSA.',
+        from: [2,0,3], to: [4,0,3], dashed: false, axis: 'X'
+      },
+      {
+        phase: '3 · Blocco alto',
+        title: 'Chiudi il tetto in alto (3/4)',
+        instruction: 'Unisci A con B lungo la direzione BLU.',
+        from: [4,0,3], to: [4,2,3], dashed: false, axis: 'Y'
+      },
+      {
+        phase: '3 · Blocco alto',
+        title: 'Ultimo spigolo del gradino!',
+        instruction: 'Chiudi il tetto unendo A con B lungo la direzione ROSSA!',
+        from: [2,2,3], to: [4,2,3], dashed: false, axis: 'X'
+      }
+    ],
+    finalFaces: [
+      { pts: [[2,0,3],[4,0,3],[4,2,3],[2,2,3]], fill: FACE_COLORS.top },
+      { pts: [[2,0,1],[2,2,1],[2,2,3],[2,0,3]], fill: FACE_COLORS.right },
+      { pts: [[0,0,1],[2,0,1],[2,2,1],[0,2,1]], fill: FACE_COLORS.top },
+      { pts: [[0,0,0],[0,2,0],[0,2,1],[0,0,1]], fill: FACE_COLORS.right },
+      { pts: [[0,0,0],[4,0,0],[4,0,3],[2,0,3],[2,0,1],[0,0,1]], fill: FACE_COLORS.left }
+    ]
+  },
+  {
+    id: 'ex-pyramid',
+    title: 'Piramide a base quadrata',
+    subtitle: '4 × 4 × 4 unità · Con centro e vertice in alto',
+    stars: '⭐⭐⭐',
+    completeText: 'Complimenti! Hai trovato il centro della base e costruito una vera Piramide!',
+    steps: [
+      {
+        phase: '1 · Base',
+        title: 'Lato X della base (4 unità)',
+        instruction: 'Parti da O (A) e vai di 4 quadretti lungo l’asse ROSSO fino a B.',
+        from: [0,0,0], to: [4,0,0], dashed: false, axis: 'X'
+      },
+      {
+        phase: '1 · Base',
+        title: 'Lato Y della base (4 unità)',
+        instruction: 'Parti da O (A) e vai di 4 unità lungo l’asse BLU fino a B.',
+        cavalierTip: 'In Cavaliera 4 unità su Y diventano 2 unità (4 ÷ 2 = 2)!',
+        from: [0,0,0], to: [0,4,0], dashed: false, axis: 'Y'
+      },
+      {
+        phase: '1 · Base',
+        title: 'Lato nascosto dietro (parallelo a Y)',
+        instruction: 'Da A vai fino a B (tratteggiato, perché starà dietro).',
+        from: [4,0,0], to: [4,4,0], dashed: true, axis: 'Y'
+      },
+      {
+        phase: '1 · Base',
+        title: 'Chiudi il quadrato di base',
+        instruction: 'Da A vai fino a B (tratteggiato).',
+        from: [0,4,0], to: [4,4,0], dashed: true, axis: 'X'
+      },
+      {
+        phase: '2 · Altezza dal centro',
+        title: 'Alza l’altezza dal centro base (Z = 4)',
+        instruction: 'Le diagonali leggere mostrano il centro della base (A). Sali dritto in alto di 4 quadretti fino alla punta B!',
+        from: [2,2,0], to: [2,2,4], dashed: true, axis: 'Z',
+        helperLines: [[[0,0,0],[4,4,0]], [[4,0,0],[0,4,0]]]
+      },
+      {
+        phase: '3 · Spigoli inclinati',
+        title: 'Spigolo davanti verso la punta',
+        instruction: 'Unisci l’origine O (A) con la punta in alto (B)! Questa è una linea obliqua.',
+        from: [0,0,0], to: [2,2,4], dashed: false, axis: 'obliquo'
+      },
+      {
+        phase: '3 · Spigoli inclinati',
+        title: 'Spigolo sinistro verso la punta',
+        instruction: 'Unisci il vertice a sinistra (A) con la punta in alto (B).',
+        from: [4,0,0], to: [2,2,4], dashed: false, axis: 'obliquo'
+      },
+      {
+        phase: '3 · Spigoli inclinati',
+        title: 'Spigolo destro verso la punta',
+        instruction: 'Unisci il vertice a destra (A) con la punta in alto (B).',
+        from: [0,4,0], to: [2,2,4], dashed: false, axis: 'obliquo'
+      },
+      {
+        phase: '3 · Spigoli inclinati',
+        title: 'Ultimo spigolo dietro (tratteggiato)',
+        instruction: 'Unisci l’angolo dietro (A) con la punta in alto (B). Piramide completa!',
+        from: [4,4,0], to: [2,2,4], dashed: true, axis: 'obliquo'
+      }
+    ],
+    finalFaces: [
+      { pts: [[0,0,0],[4,0,0],[2,2,4]], fill: FACE_COLORS.pyramid1 },
+      { pts: [[0,0,0],[0,4,0],[2,2,4]], fill: FACE_COLORS.pyramid2 }
+    ]
+  }
+];
+
+/**
+ * Palette colori per la costruzione a Cubetti 3D (top, left, right)
+ */
+const BLOCK_PALETTES = {
+  amber:   { top: '#FDE68A', left: '#F59E0B', right: '#D97706' },
+  sky:     { top: '#BAE6FD', left: '#38BDF8', right: '#0284C7' },
+  emerald: { top: '#A7F3D0', left: '#34D399', right: '#059669' },
+  rose:    { top: '#FECDD3', left: '#FB7185', right: '#E11D48' },
+  violet:  { top: '#DDD6FE', left: '#A78BFA', right: '#7C3AED' }
+};
+
+/**
+ * Modelli pronti per iniziare nella modalità Cubetti 3D
+ */
+const BLOCK_PRESETS = {
+  cube: [
+    { x: 0, y: 0, z: 0, color: 'amber' }, { x: 1, y: 0, z: 0, color: 'amber' },
+    { x: 0, y: 1, z: 0, color: 'amber' }, { x: 1, y: 1, z: 0, color: 'amber' },
+    { x: 0, y: 0, z: 1, color: 'amber' }, { x: 1, y: 0, z: 1, color: 'amber' },
+    { x: 0, y: 1, z: 1, color: 'amber' }, { x: 1, y: 1, z: 1, color: 'amber' }
+  ],
+  stairs: [
+    { x: 0, y: 0, z: 0, color: 'sky' }, { x: 0, y: 1, z: 0, color: 'sky' },
+    { x: 1, y: 0, z: 0, color: 'sky' }, { x: 1, y: 1, z: 0, color: 'sky' },
+    { x: 2, y: 0, z: 0, color: 'sky' }, { x: 2, y: 1, z: 0, color: 'sky' },
+    { x: 1, y: 0, z: 1, color: 'emerald' }, { x: 1, y: 1, z: 1, color: 'emerald' },
+    { x: 2, y: 0, z: 1, color: 'emerald' }, { x: 2, y: 1, z: 1, color: 'emerald' },
+    { x: 2, y: 0, z: 2, color: 'amber' }, { x: 2, y: 1, z: 2, color: 'amber' }
+  ],
+  tower: [
+    { x: 0, y: 0, z: 0, color: 'rose' }, { x: 1, y: 0, z: 0, color: 'rose' }, { x: 2, y: 0, z: 0, color: 'rose' },
+    { x: 2, y: 0, z: 1, color: 'rose' }, { x: 2, y: 0, z: 2, color: 'rose' }, { x: 2, y: 0, z: 3, color: 'amber' }
+  ],
+  arch: [
+    { x: 0, y: 0, z: 0, color: 'violet' }, { x: 0, y: 0, z: 1, color: 'violet' }, { x: 0, y: 0, z: 2, color: 'violet' },
+    { x: 1, y: 0, z: 2, color: 'amber' },
+    { x: 2, y: 0, z: 0, color: 'violet' }, { x: 2, y: 0, z: 1, color: 'violet' }, { x: 2, y: 0, z: 2, color: 'violet' }
+  ]
+};
+
+
+// app.js — Logica interattiva di AssoFacile
+
+(function () {
+  'use strict';
+
+  // Costanti lavagna SVG
+  const BOARD_W = 860;
+  const BOARD_H = 580;
+  const ORIGIN = { x: 430, y: 425 };
+  const SCALE = 48; // pixel per 1 unità di griglia
+
+  // Stato globale dell'applicazione
+  const state = {
+    mode: 'explore',          // 'explore' | 'guided' | 'free'
+    projId: 'isometric',      // 'isometric' | 'cavalier' | 'monometric'
+    currentBasis: cloneBasis(PROJECTIONS.isometric),
+    animFrame: null,
+
+    gridStyle: 'both',        // 'both' | 'isometric' | 'adapted'
+    soundEnabled: true,
+    dyslexiaMode: false,
+    speechActive: false,
+
+    // Modalità 1: Esplora
+    explore: {
+      solidId: 'box',
+      dims: { x: 3, y: 3, z: 3 },
+      showSquadre: true,
+      showHidden: true,
+      showFaces: true,
+      showIsoRef: true,
+      comparing: false
+    },
+
+    // Modalità 2: Disegno Guidato
+    guided: {
+      exerciseId: 'ex-cube',
+      stepIndex: 0,
+      completedSteps: [],     // indici completati
+      selectedPoint: null,    // 'from' | 'to' | null
+      showHint: false,
+      finished: false
+    },
+
+    // Modalità 3: Officina Libera
+    free: {
+      subMode: 'blocks',      // 'blocks' | 'pencil'
+      blockTool: 'add',       // 'add' | 'remove'
+      blockColor: 'amber',
+      blocks: BLOCK_PRESETS.stairs.map(b => ({ ...b })),
+      blockHistory: [],
+
+      pencilStyle: 'solid',   // 'solid' | 'dashed'
+      pencilEraser: false,
+      pencilStart: null,      // { x, y, p3d? }
+      pencilHover: null,
+      lines: [],              // { x1, y1, x2, y2, dashed, color, axis, lenText, p1?, p2? }
+      lineHistory: []
+    }
+  };
+
+  // Riferimenti DOM
+  const $ = (id) => document.getElementById(id);
+  const svgBoard = $('mainBoard');
+  const layerIsoGrid = $('layerIsoGrid');
+  const layerProjGrid = $('layerProjGrid');
+  const layerSquadre = $('layerSquadre');
+  const layerAxes = $('layerAxes');
+  const layerGeometry = $('layerGeometry');
+  const layerOverlay = $('layerOverlay');
+
+  // --- AUDIO FEEDBACK DELICATO (Web Audio API, zero file esterni) ---
+  let audioCtx = null;
+  function playTone(freq, duration = 0.12, type = 'sine', gainVal = 0.08) {
+    if (!state.soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {
+      // ignora se audio bloccato dal browser
+    }
+  }
+
+  function playSuccessChime() {
+    playTone(523.25, 0.14, 'triangle', 0.09);
+    setTimeout(() => playTone(659.25, 0.16, 'triangle', 0.09), 95);
+  }
+
+  function playVictoryChime() {
+    playTone(523.25, 0.14, 'triangle', 0.09);
+    setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.09), 110);
+    setTimeout(() => playTone(783.99, 0.24, 'triangle', 0.1), 220);
+    setTimeout(() => playTone(1046.5, 0.35, 'triangle', 0.09), 340);
+  }
+
+  function playSoftNudge() {
+    playTone(280, 0.13, 'sine', 0.06);
+  }
+
+  // --- SINTESI VOCALE (ITALIANO) ---
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'it-IT';
+      utter.rate = 0.94;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  function getCurrentSpeechSummary() {
+    const proj = PROJECTIONS[state.projId];
+    if (state.mode === 'guided') {
+      const ex = getActiveExercise();
+      if (state.guided.finished) {
+        return ex.completeText + ' Ora prova a cambiare assonometria in alto per confrontarle.';
+      }
+      const st = ex.steps[state.guided.stepIndex];
+      let msg = `${st.title}. ${st.instruction}`;
+      if (state.projId === 'cavalier' && st.cavalierTip) {
+        msg += ' Attenzione: ' + st.cavalierTip;
+      }
+      return msg;
+    }
+    if (state.mode === 'free') {
+      if (state.free.subMode === 'blocks') {
+        return `${proj.speechDesc} Sei nell officina a cubetti. Clicca sulla griglia per aggiungere cubetti, oppure cambia assonometria in alto.`;
+      }
+      return `${proj.speechDesc} Sei nell officina con la matita magnetica. Clicca un punto di partenza e un punto di arrivo sulla griglia.`;
+    }
+    return proj.speechDesc;
+  }
+
+  // --- ANIMAZIONE TRA ASSONOMETRIE ---
+  function setProjection(newProjId, animate = true) {
+    if (!PROJECTIONS[newProjId]) return;
+    state.projId = newProjId;
+
+    // Aggiorna pillole in alto
+    document.querySelectorAll('.proj-pill').forEach(btn => {
+      const active = btn.dataset.proj === newProjId;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-checked', String(active));
+    });
+
+    updateProjectionRibbon();
+    updateExploreUI();
+    updateGuidedUI();
+
+    const targetBasis = cloneBasis(PROJECTIONS[newProjId]);
+    if (!animate) {
+      state.currentBasis = targetBasis;
+      renderBoard();
+      return;
+    }
+
+    if (state.animFrame) cancelAnimationFrame(state.animFrame);
+    const startBasis = cloneBasis(state.currentBasis);
+    const duration = 340;
+    const t0 = performance.now();
+
+    function tick(now) {
+      const raw = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - raw, 3);
+      state.currentBasis = lerpBasis(startBasis, targetBasis, eased);
+      renderBoard();
+      if (raw < 1) {
+        state.animFrame = requestAnimationFrame(tick);
+      } else {
+        state.currentBasis = targetBasis;
+        state.animFrame = null;
+        renderBoard();
+      }
+    }
+    state.animFrame = requestAnimationFrame(tick);
+  }
+
+  function updateProjectionRibbon() {
+    const p = PROJECTIONS[state.projId];
+    $('ribbonTitle').textContent = p.name;
+    $('ribbonDesc').textContent = p.desc;
+  }
+
+  // --- CAMBIO MODALITA' ---
+  function setMode(newMode) {
+    state.mode = newMode;
+    state.explore.comparing = false;
+    $('compareView').classList.add('hidden');
+    $('boardWrapper').classList.remove('hidden');
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      const active = tab.dataset.mode === newMode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+
+    $('panel-explore').classList.toggle('hidden', newMode !== 'explore');
+    $('panel-guided').classList.toggle('hidden', newMode !== 'guided');
+    $('panel-free').classList.toggle('hidden', newMode !== 'free');
+    $('mini2dCard').classList.toggle('hidden', newMode !== 'explore');
+
+    state.free.pencilStart = null;
+    state.guided.selectedPoint = null;
+
+    if (newMode === 'guided') {
+      updateGuidedUI();
+    }
+    renderBoard();
+  }
+
+  // --- HELPER GEOMETRIA ---
+  function getActiveSolid() {
+    return EXPLORE_SOLIDS.find(s => s.id === state.explore.solidId) || EXPLORE_SOLIDS[0];
+  }
+
+  function getActiveExercise() {
+    return GUIDED_EXERCISES.find(e => e.id === state.guided.exerciseId) || GUIDED_EXERCISES[0];
+  }
+
+  function polygonSignedArea(pts2d) {
+    let sum = 0;
+    for (let i = 0; i < pts2d.length; i++) {
+      const a = pts2d[i];
+      const b = pts2d[(i + 1) % pts2d.length];
+      sum += (a.x * b.y - b.x * a.y);
+    }
+    return sum / 2;
+  }
+
+  function renderSolidGeometry(targetLayer, geom, basis, origin, scale, opts = {}) {
+    const { showFaces = true, showHidden = true, colorEdgesByAxis = false } = opts;
+
+    // 1. Spigoli nascosti dietro (tratteggiati)
+    if (showHidden && geom.hiddenEdges) {
+      for (const [p1, p2] of geom.hiddenEdges) {
+        const a = project3D(p1, basis, origin, scale);
+        const b = project3D(p2, basis, origin, scale);
+        svgEl('line', {
+          x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+          stroke: '#475569',
+          'stroke-width': '1.8',
+          'stroke-dasharray': '6 5',
+          'stroke-opacity': '0.7'
+        }, targetLayer);
+      }
+    }
+
+    // 2. Facce colorate
+    if (showFaces && geom.faces) {
+      for (const face of geom.faces) {
+        const pts2d = face.pts.map(p => project3D(p, basis, origin, scale));
+        // Se la faccia ha checkFacing, disegnala solo se rivolta verso chi guarda
+        if (face.checkFacing) {
+          const area = polygonSignedArea(pts2d);
+          if (area <= 2) continue;
+        }
+        const ptsStr = pts2d.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        svgEl('polygon', {
+          points: ptsStr,
+          fill: face.fill,
+          'fill-opacity': '0.84',
+          stroke: 'none'
+        }, targetLayer);
+      }
+    }
+
+    // 3. Spigoli nascosti in trasparenza leggera se facce attive (così lo studente li vede comunque!)
+    if (showHidden && showFaces && geom.hiddenEdges) {
+      for (const [p1, p2] of geom.hiddenEdges) {
+        const a = project3D(p1, basis, origin, scale);
+        const b = project3D(p2, basis, origin, scale);
+        svgEl('line', {
+          x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+          stroke: '#334155',
+          'stroke-width': '1.5',
+          'stroke-dasharray': '5 5',
+          'stroke-opacity': '0.52'
+        }, targetLayer);
+      }
+    }
+
+    // 4. Spigoli visibili
+    if (geom.visibleEdges) {
+      for (const [p1, p2] of geom.visibleEdges) {
+        const a = project3D(p1, basis, origin, scale);
+        const b = project3D(p2, basis, origin, scale);
+        const info = classifySegmentAxis(p1, p2);
+        svgEl('line', {
+          x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+          stroke: colorEdgesByAxis ? info.color : '#0F172A',
+          'stroke-width': '2.6',
+          'stroke-linecap': 'round'
+        }, targetLayer);
+      }
+    }
+  }
+
+  // --- RENDERING PRINCIPALE DELLA LAVAGNA ---
+  function renderBoard() {
+    const basis = state.currentBasis;
+    const proj = PROJECTIONS[state.projId];
+
+    // 1. Griglie
+    const showIso = state.gridStyle === 'isometric' || state.gridStyle === 'both';
+    const showAdapted = state.gridStyle === 'adapted' || state.gridStyle === 'both';
+
+    const isoOpacity = state.mode === 'explore' && !state.explore.showIsoRef
+      ? 0
+      : (state.projId === 'isometric' ? 0.95 : (state.gridStyle === 'isometric' ? 0.95 : 0.45));
+
+    renderIsometricGrid(layerIsoGrid, BOARD_W, BOARD_H, ORIGIN, SCALE, showIso ? isoOpacity : 0);
+    renderProjectionGrid(layerProjGrid, basis, ORIGIN, SCALE, 6, showAdapted);
+
+    // 2. Squadre & Angoli
+    const showSq = state.mode === 'explore' ? state.explore.showSquadre : (state.mode === 'guided');
+    renderSquadre(layerSquadre, ORIGIN, state.projId, showSq);
+
+    // 3. Assi X, Y, Z
+    renderAxes(layerAxes, basis, ORIGIN, SCALE, proj, 6.1);
+
+    // 4. Contenuto specifico della modalità
+    layerGeometry.innerHTML = '';
+    layerOverlay.innerHTML = '';
+
+    if (state.mode === 'explore') {
+      renderExploreMode(basis);
+    } else if (state.mode === 'guided') {
+      renderGuidedMode(basis);
+    } else if (state.mode === 'free') {
+      renderFreeMode(basis);
+    }
+  }
+
+  // =========================================================================
+  // MODALITA' 1: ESPLORA E CONFRONTA
+  // =========================================================================
+  function renderExploreMode(basis) {
+    const solid = getActiveSolid();
+    const { x, y, z } = state.explore.dims;
+    const geom = solid.build(x, y, z);
+
+    renderSolidGeometry(layerGeometry, geom, basis, ORIGIN, SCALE, {
+      showFaces: state.explore.showFaces,
+      showHidden: state.explore.showHidden
+    });
+
+    // Etichette quote colorate sugli spigoli principali (X, Y, Z)
+    drawDimensionTag(layerOverlay, [0, 0, 0], [x, 0, 0], `X = ${x}`, '#DC2626', basis, -14, 16);
+    const yLabel = state.projId === 'cavalier' ? `Y = ${y} (→ ${(y / 2).toString().replace('.', ',')})` : `Y = ${y}`;
+    drawDimensionTag(layerOverlay, [0, 0, 0], [0, y, 0], yLabel, '#2563EB', basis, 22, 16);
+    drawDimensionTag(layerOverlay, [0, 0, 0], [0, 0, z], `Z = ${z}`, '#16A34A', basis, -26, 0);
+
+    // Aggiorna miniature 2D
+    renderMini2D(geom, x, y, z);
+  }
+
+  function drawDimensionTag(layer, p1, p2, text, color, basis, offX = 0, offY = 0) {
+    const a = project3D(p1, basis, ORIGIN, SCALE);
+    const b = project3D(p2, basis, ORIGIN, SCALE);
+    const mx = (a.x + b.x) / 2 + offX;
+    const my = (a.y + b.y) / 2 + offY;
+
+    const w = Math.max(46, text.length * 7.6 + 14);
+    svgEl('rect', {
+      x: mx - w / 2,
+      y: my - 11,
+      width: w,
+      height: 22,
+      rx: 11,
+      fill: '#FFFFFF',
+      stroke: color,
+      'stroke-width': '1.6'
+    }, layer);
+    const t = svgEl('text', {
+      x: mx,
+      y: my + 4,
+      fill: color,
+      'font-size': '11.5',
+      'font-weight': '800',
+      'text-anchor': 'middle'
+    }, layer);
+    t.textContent = text;
+  }
+
+  function renderMini2D(geom, lx, ly, lz) {
+    const drawShapes = (svg, shapes, maxW, maxH, fill) => {
+      svg.innerHTML = '';
+      const pad = 12;
+      const availW = 110 - pad * 2;
+      const availH = 80 - pad * 2;
+      const s = Math.min(availW / Math.max(1, maxW), availH / Math.max(1, maxH));
+      const ox = (110 - maxW * s) / 2;
+      const oy = 80 - (80 - maxH * s) / 2;
+
+      for (const sh of shapes) {
+        if (sh.type === 'rect') {
+          svgEl('rect', {
+            x: ox + sh.x * s,
+            y: oy - (sh.y + sh.h) * s,
+            width: sh.w * s,
+            height: sh.h * s,
+            fill,
+            stroke: '#1E293B',
+            'stroke-width': '1.8'
+          }, svg);
+        } else if (sh.type === 'polygon') {
+          const pts = sh.pts.map(([px, py]) => `${ox + px * s},${oy - py * s}`).join(' ');
+          svgEl('polygon', {
+            points: pts,
+            fill,
+            stroke: '#1E293B',
+            'stroke-width': '1.8',
+            'stroke-linejoin': 'round'
+          }, svg);
+        } else if (sh.type === 'line') {
+          svgEl('line', {
+            x1: ox + sh.x1 * s,
+            y1: oy - sh.y1 * s,
+            x2: ox + sh.x2 * s,
+            y2: oy - sh.y2 * s,
+            stroke: '#1E293B',
+            'stroke-width': '1.5'
+          }, svg);
+        }
+      }
+    };
+
+    drawShapes($('miniFront'), geom.front2D, lx, lz, '#FECACA');
+    drawShapes($('miniTop'), geom.top2D, lx, ly, '#FEF08A');
+  }
+
+  function renderCompareAllView() {
+    const solid = getActiveSolid();
+    const { x, y, z } = state.explore.dims;
+    const geom = solid.build(x, y, z);
+
+    const targets = [
+      { id: 'compareSvgIso', proj: 'isometric' },
+      { id: 'compareSvgCav', proj: 'cavalier' },
+      { id: 'compareSvgMono', proj: 'monometric' }
+    ];
+
+    for (const item of targets) {
+      const svg = $(item.id);
+      svg.innerHTML = '';
+      const orig = { x: 168, y: 196 };
+      const sc = 24;
+      const proj = PROJECTIONS[item.proj];
+      const basis = cloneBasis(proj);
+
+      // Leggera griglia di base
+      const gGrid = svgEl('g', {}, svg);
+      renderProjectionGrid(gGrid, basis, orig, sc, 5, true);
+
+      // Linea orizzontale e assi mini
+      svgEl('line', {
+        x1: 15, y1: orig.y, x2: 305, y2: orig.y,
+        stroke: '#94A3B8', 'stroke-dasharray': '4 4', 'stroke-width': '1'
+      }, svg);
+
+      const drawMiniAxis = (vec, color, lbl) => {
+        const ex = orig.x + vec.x * 5.2 * sc;
+        const ey = orig.y + vec.y * 5.2 * sc;
+        svgEl('line', { x1: orig.x, y1: orig.y, x2: ex, y2: ey, stroke: color, 'stroke-width': '1.8' }, svg);
+        const t = svgEl('text', { x: ex + (lbl === 'X' ? -9 : 9), y: ey + 3, fill: color, 'font-size': '11', 'font-weight': '800', 'text-anchor': 'middle' }, svg);
+        t.textContent = lbl;
+      };
+      drawMiniAxis(basis.ux, '#DC2626', 'X');
+      drawMiniAxis(basis.uy, '#2563EB', 'Y');
+      drawMiniAxis(basis.uz, '#16A34A', 'Z');
+
+      const gGeom = svgEl('g', {}, svg);
+      renderSolidGeometry(gGeom, geom, basis, orig, sc, {
+        showFaces: state.explore.showFaces,
+        showHidden: state.explore.showHidden
+      });
+    }
+  }
+
+  // =========================================================================
+  // MODALITA' 2: DISEGNO GUIDATO PASSO-PASSO
+  // =========================================================================
+  function renderGuidedMode(basis) {
+    const ex = getActiveExercise();
+
+    // Se finito, mostra le facce colorate morbide sotto gli spigoli!
+    if (state.guided.finished && ex.finalFaces) {
+      for (const face of ex.finalFaces) {
+        const pts = face.pts.map(p => project3D(p, basis, ORIGIN, SCALE));
+        const str = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        svgEl('polygon', {
+          points: str,
+          fill: face.fill,
+          'fill-opacity': '0.8'
+        }, layerGeometry);
+      }
+    }
+
+    // Disegna tutti i passi già completati
+    for (const idx of state.guided.completedSteps) {
+      const st = ex.steps[idx];
+      if (!st) continue;
+      const a = project3D(st.from, basis, ORIGIN, SCALE);
+      const b = project3D(st.to, basis, ORIGIN, SCALE);
+      const info = classifySegmentAxis(st.from, st.to);
+      svgEl('line', {
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+        stroke: state.guided.finished ? '#0F172A' : info.color,
+        'stroke-width': st.dashed ? '2.2' : '3.2',
+        'stroke-dasharray': st.dashed ? '7 6' : 'none',
+        'stroke-linecap': 'round'
+      }, layerGeometry);
+    }
+
+    if (state.guided.finished) return;
+
+    // Passo corrente
+    const step = ex.steps[state.guided.stepIndex];
+    if (!step) return;
+
+    // Eventuali linee di costruzione leggere (es. diagonali per il centro della piramide)
+    if (step.helperLines) {
+      for (const [h1, h2] of step.helperLines) {
+        const ha = project3D(h1, basis, ORIGIN, SCALE);
+        const hb = project3D(h2, basis, ORIGIN, SCALE);
+        svgEl('line', {
+          x1: ha.x, y1: ha.y, x2: hb.x, y2: hb.y,
+          stroke: '#0F766E',
+          'stroke-width': '1.5',
+          'stroke-dasharray': '4 4',
+          'stroke-opacity': '0.55'
+        }, layerOverlay);
+      }
+    }
+
+    const pA = project3D(step.from, basis, ORIGIN, SCALE);
+    const pB = project3D(step.to, basis, ORIGIN, SCALE);
+    const info = classifySegmentAxis(step.from, step.to);
+
+    // Linea guida leggera (sempre presente molto tenue, più visibile se Aiuto attivo o se punto A selezionato)
+    const hintOpacity = state.guided.showHint || state.guided.selectedPoint ? 0.85 : 0.32;
+    svgEl('line', {
+      x1: pA.x, y1: pA.y, x2: pB.x, y2: pB.y,
+      stroke: info.color,
+      'stroke-width': state.guided.showHint ? '4' : '2.4',
+      'stroke-dasharray': '7 6',
+      'stroke-opacity': hintOpacity,
+      'stroke-linecap': 'round'
+    }, layerOverlay);
+
+    // Se aiuto attivo, mostra etichetta distanza sul segmento guida
+    if (state.guided.showHint) {
+      const lenStr = info.axis === 'obliquo'
+        ? 'Spigolo inclinato'
+        : `${info.axis}: ${info.length} ${info.length === 1 ? 'unità' : 'unità'}`;
+      drawDimensionTag(layerOverlay, step.from, step.to, lenStr, info.color, basis, 0, -18);
+    }
+
+    // Disegna alcuni nodi di griglia vicini cliccabili (per dare interazione reale ma non caotica)
+    const candidateNodes = collectGuidedNodes(ex);
+    for (const pt of candidateNodes) {
+      const isA = pointsEqual3D(pt, step.from);
+      const isB = pointsEqual3D(pt, step.to);
+      if (isA || isB) continue;
+      const scr = project3D(pt, basis, ORIGIN, SCALE);
+      const dot = svgEl('circle', {
+        cx: scr.x, cy: scr.y, r: 5.5,
+        fill: '#FFFFFF',
+        stroke: '#94A3B8',
+        'stroke-width': '1.6',
+        class: 'grid-node-hit'
+      }, layerOverlay);
+      dot.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        handleGuidedWrongNode(step);
+      });
+    }
+
+    // Disegna i due target principali A e B (grandi, accessibili, pulsanti)
+    drawGuidedTarget(pA, 'A', 'from', info.color, state.guided.selectedPoint === 'from', step);
+    drawGuidedTarget(pB, 'B', 'to', info.color, state.guided.selectedPoint === 'to', step);
+  }
+
+  function collectGuidedNodes(ex) {
+    const map = new Map();
+    for (const st of ex.steps) {
+      for (const pt of [st.from, st.to]) {
+        const key = pt.join(',');
+        if (!map.has(key)) map.set(key, pt);
+      }
+    }
+    return Array.from(map.values());
+  }
+
+  function pointsEqual3D(a, b) {
+    return Math.abs(a[0] - b[0]) < 1e-4 && Math.abs(a[1] - b[1]) < 1e-4 && Math.abs(a[2] - b[2]) < 1e-4;
+  }
+
+  function drawGuidedTarget(pos, label, which, color, isSelected, step) {
+    const g = svgEl('g', { class: 'grid-node-hit' }, layerOverlay);
+
+    // Anello pulsante se è il prossimo punto da cliccare
+    const shouldPulse = (!state.guided.selectedPoint && which === 'from') ||
+                        (state.guided.selectedPoint && state.guided.selectedPoint !== which);
+    if (shouldPulse) {
+      svgEl('circle', {
+        cx: pos.x, cy: pos.y, r: 19,
+        fill: color,
+        'fill-opacity': '0.18',
+        stroke: color,
+        'stroke-width': '2',
+        class: 'pulse-target'
+      }, g);
+    }
+
+    // Area cliccabile ampia invisibile (facilita chi ha difficoltà motorie/touch)
+    svgEl('circle', {
+      cx: pos.x, cy: pos.y, r: 24,
+      fill: 'transparent'
+    }, g);
+
+    // Disco principale
+    svgEl('circle', {
+      cx: pos.x, cy: pos.y, r: isSelected ? 14 : 12,
+      fill: isSelected ? color : '#FFFFFF',
+      stroke: color,
+      'stroke-width': '3'
+    }, g);
+
+    const t = svgEl('text', {
+      x: pos.x, y: pos.y + 4.5,
+      fill: isSelected ? '#FFFFFF' : color,
+      'font-size': '13',
+      'font-weight': '800',
+      'text-anchor': 'middle',
+      'pointer-events': 'none'
+    }, g);
+    t.textContent = label;
+
+    g.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      handleGuidedTargetClick(which, step);
+    });
+  }
+
+  function handleGuidedTargetClick(which, step) {
+    if (state.guided.finished) return;
+
+    if (!state.guided.selectedPoint) {
+      state.guided.selectedPoint = which;
+      playTone(440, 0.08, 'sine', 0.06);
+      const other = which === 'from' ? 'B' : 'A';
+      showGuidedFeedback(`Perfetto! Ora clicca sul punto ${other} per completare lo spigolo.`, 'ok');
+      renderBoard();
+      return;
+    }
+
+    if (state.guided.selectedPoint === which) {
+      // Cliccato di nuovo lo stesso punto -> deseleziona
+      state.guided.selectedPoint = null;
+      renderBoard();
+      return;
+    }
+
+    // Ha collegato A e B (in qualsiasi ordine)!
+    completeCurrentGuidedStep();
+  }
+
+  function handleGuidedWrongNode(step) {
+    playSoftNudge();
+    const axisDesc = step.axis === 'X' ? 'rossa (X)'
+      : step.axis === 'Y' ? 'blu (Y)'
+      : step.axis === 'Z' ? 'verde (Z)'
+      : 'tratteggiata verso la punta';
+    showGuidedFeedback(`Quasi! Cerca il cerchio luminoso A o B seguendo la linea ${axisDesc}. Puoi anche premere "Mostra aiuto".`, 'retry');
+  }
+
+  function completeCurrentGuidedStep() {
+    const ex = getActiveExercise();
+    state.guided.completedSteps.push(state.guided.stepIndex);
+    state.guided.selectedPoint = null;
+    state.guided.showHint = false;
+
+    if (state.guided.stepIndex + 1 >= ex.steps.length) {
+      state.guided.finished = true;
+      playVictoryChime();
+      showGuidedFeedback('', null);
+      updateGuidedUI();
+      renderBoard();
+      if (state.speechActive) speak(ex.completeText);
+    } else {
+      state.guided.stepIndex += 1;
+      playSuccessChime();
+      showGuidedFeedback('Bravo! Spigolo disegnato correttamente! Passiamo al prossimo.', 'ok');
+      updateGuidedUI();
+      renderBoard();
+      if (state.speechActive) {
+        const nextSt = ex.steps[state.guided.stepIndex];
+        speak(nextSt.title + '. ' + nextSt.instruction);
+      }
+    }
+  }
+
+  function showGuidedFeedback(msg, type) {
+    const box = $('guidedFeedback');
+    if (!msg || !type) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.textContent = msg;
+    box.className = `feedback-banner ${type}`;
+    box.classList.remove('hidden');
+  }
+
+  function startGuidedExercise(exId) {
+    state.guided.exerciseId = exId;
+    state.guided.stepIndex = 0;
+    state.guided.completedSteps = [];
+    state.guided.selectedPoint = null;
+    state.guided.showHint = false;
+    state.guided.finished = false;
+    showGuidedFeedback('', null);
+    updateGuidedUI();
+    renderBoard();
+  }
+
+  function updateGuidedUI() {
+    const ex = getActiveExercise();
+    document.querySelectorAll('.exercise-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.ex === ex.id);
+    });
+
+    $('guidedStepCard').classList.toggle('hidden', state.guided.finished);
+    $('guidedCompleteCard').classList.toggle('hidden', !state.guided.finished);
+
+    if (state.guided.finished) {
+      $('guidedCompleteText').textContent = ex.completeText;
+      return;
+    }
+
+    const total = ex.steps.length;
+    const idx = state.guided.stepIndex;
+    const st = ex.steps[idx];
+
+    $('stepCounter').textContent = `Passo ${idx + 1} di ${total}`;
+    $('stepProgressFill').style.width = `${Math.round((idx / total) * 100)}%`;
+    $('stepPhaseBadge').textContent = st.phase;
+    $('stepTitle').textContent = st.title;
+    $('stepInstruction').textContent = st.instruction;
+
+    const tipBox = $('stepTip');
+    if (state.projId === 'cavalier' && st.cavalierTip) {
+      tipBox.innerHTML = `<strong>⚡ Regola Cavaliera:</strong> ${st.cavalierTip}`;
+      tipBox.classList.remove('hidden');
+    } else if (st.dashed) {
+      tipBox.innerHTML = `<strong>Nota:</strong> Questo spigolo sta dietro al solido, per questo si disegna <strong>tratteggiato</strong>.`;
+      tipBox.classList.remove('hidden');
+    } else {
+      tipBox.classList.add('hidden');
+    }
+  }
+
+  // =========================================================================
+  // MODALITA' 3: OFFICINA LIBERA (CUBETTI 3D + MATITA MAGNETICA)
+  // =========================================================================
+  function renderFreeMode(basis) {
+    if (state.free.subMode === 'blocks') {
+      renderBlocksWorkshop(basis);
+    } else {
+      renderPencilWorkshop(basis);
+    }
+  }
+
+  // --- SUB-MODALITA' A: CUBETTI 3D ---
+  function blockKey(x, y, z) {
+    return `${x},${y},${z}`;
+  }
+
+  function hasBlock(x, y, z) {
+    return state.free.blocks.some(b => b.x === x && b.y === y && b.z === z);
+  }
+
+  function pushBlockHistory() {
+    state.free.blockHistory.push(state.free.blocks.map(b => ({ ...b })));
+    if (state.free.blockHistory.length > 40) state.free.blockHistory.shift();
+  }
+
+  function addBlockAt(x, y, z) {
+    if (x < 0 || x > 5 || y < 0 || y > 5 || z < 0 || z > 4) return;
+    if (hasBlock(x, y, z)) return;
+    pushBlockHistory();
+    state.free.blocks.push({ x, y, z, color: state.free.blockColor });
+    playTone(520 + z * 55, 0.08, 'triangle', 0.07);
+    renderBoard();
+  }
+
+  function removeBlockAt(x, y, z) {
+    const idx = state.free.blocks.findIndex(b => b.x === x && b.y === y && b.z === z);
+    if (idx === -1) return;
+    pushBlockHistory();
+    state.free.blocks.splice(idx, 1);
+    playTone(310, 0.08, 'sine', 0.06);
+    renderBoard();
+  }
+
+  function renderBlocksWorkshop(basis) {
+    // 1. Celle cliccabili sul piano di base (z = 0) per aggiungere nuovi cubetti a terra
+    if (state.free.blockTool === 'add') {
+      for (let x = 0; x < 6; x++) {
+        for (let y = 0; y < 6; y++) {
+          const p0 = project3D([x, y, 0], basis, ORIGIN, SCALE);
+          const p1 = project3D([x + 1, y, 0], basis, ORIGIN, SCALE);
+          const p2 = project3D([x + 1, y + 1, 0], basis, ORIGIN, SCALE);
+          const p3 = project3D([x, y + 1, 0], basis, ORIGIN, SCALE);
+          const cell = svgEl('polygon', {
+            points: `${p0.x},${p0.y} ${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`,
+            fill: '#0F766E',
+            'fill-opacity': '0',
+            class: 'voxel-face'
+          }, layerGeometry);
+
+          cell.addEventListener('mouseenter', () => {
+            cell.setAttribute('fill-opacity', '0.16');
+            showCursorPill(`Base X: ${x + 1} · Y: ${y + 1} · Z: 0`);
+          });
+          cell.addEventListener('mouseleave', () => {
+            cell.setAttribute('fill-opacity', '0');
+            hideCursorPill();
+          });
+          cell.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            // Trova la prima z libera su quella colonna
+            let z = 0;
+            while (hasBlock(x, y, z) && z < 5) z++;
+            addBlockAt(x, y, z);
+          });
+        }
+      }
+    }
+
+    // 2. Ordina i cubetti con algoritmo del pittore: dal più lontano (-x-y+z piccolo) al più vicino
+    const sorted = [...state.free.blocks].sort((a, b) => {
+      const da = -a.x - a.y + a.z;
+      const db = -b.x - b.y + b.z;
+      if (da !== db) return da - db;
+      if (b.y !== a.y) return b.y - a.y;
+      if (b.x !== a.x) return b.x - a.x;
+      return a.z - b.z;
+    });
+
+    for (const blk of sorted) {
+      drawSingleVoxel(blk, basis);
+    }
+  }
+
+  function drawSingleVoxel(blk, basis) {
+    const { x, y, z, color } = blk;
+    const pal = BLOCK_PALETTES[color] || BLOCK_PALETTES.amber;
+
+    const p000 = project3D([x, y, z], basis, ORIGIN, SCALE);
+    const p100 = project3D([x + 1, y, z], basis, ORIGIN, SCALE);
+    const p010 = project3D([x, y + 1, z], basis, ORIGIN, SCALE);
+    const p001 = project3D([x, y, z + 1], basis, ORIGIN, SCALE);
+    const p101 = project3D([x + 1, y, z + 1], basis, ORIGIN, SCALE);
+    const p011 = project3D([x, y + 1, z + 1], basis, ORIGIN, SCALE);
+    const p111 = project3D([x + 1, y + 1, z + 1], basis, ORIGIN, SCALE);
+
+    const faces = [
+      {
+        pts: [p000, p100, p101, p001],
+        fill: pal.left,
+        addOffset: [0, -1, 0] // clic sulla faccia frontale sinistra -> aggiunge verso -y
+      },
+      {
+        pts: [p000, p010, p011, p001],
+        fill: pal.right,
+        addOffset: [-1, 0, 0] // clic sulla faccia frontale destra -> aggiunge verso -x
+      },
+      {
+        pts: [p001, p101, p111, p011],
+        fill: pal.top,
+        addOffset: [0, 0, 1]  // clic sopra -> impila verso +z!
+      }
+    ];
+
+    for (const f of faces) {
+      const poly = svgEl('polygon', {
+        points: f.pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '),
+        fill: f.fill,
+        stroke: '#1E293B',
+        'stroke-width': '1.8',
+        'stroke-linejoin': 'round',
+        class: 'voxel-face'
+      }, layerGeometry);
+
+      poly.addEventListener('mouseenter', () => {
+        showCursorPill(`Cubetto (${x + 1}, ${y + 1}, ${z + 1}) — ${state.free.blockTool === 'add' ? 'Clicca per impilare' : 'Clicca per togliere'}`);
+      });
+      poly.addEventListener('mouseleave', hideCursorPill);
+
+      poly.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (state.free.blockTool === 'remove') {
+          removeBlockAt(x, y, z);
+        } else {
+          const nx = x + f.addOffset[0];
+          const ny = y + f.addOffset[1];
+          const nz = z + f.addOffset[2];
+          if (nx >= 0 && ny >= 0 && nz <= 4 && !hasBlock(nx, ny, nz)) {
+            addBlockAt(nx, ny, nz);
+          } else {
+            // Se al bordo, impila semplicemente sopra
+            addBlockAt(x, y, z + 1);
+          }
+        }
+      });
+    }
+  }
+
+  // --- SUB-MODALITA' B: MATITA MAGNETICA ---
+  function getPencilSnapPoints(basis) {
+    const pts = [];
+    const seen = new Set();
+
+    const addPt = (x, y) => {
+      if (x < 24 || x > BOARD_W - 24 || y < 24 || y > BOARD_H - 24) return;
+      const key = `${Math.round(x * 2)},${Math.round(y * 2)}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      pts.push({ x, y });
+    };
+
+    if (state.projId === 'isometric') {
+      // Tutti i nodi dell'intera griglia isometrica
+      const cos30 = Math.cos(30 * DEG);
+      const dx = cos30 * SCALE;
+      const dy = 0.5 * SCALE;
+      for (let col = -10; col <= 10; col++) {
+        for (let row = -8; row <= 16; row++) {
+          if (Math.abs(col + row) % 2 !== 0) continue;
+          addPt(ORIGIN.x + col * dx, ORIGIN.y - row * dy);
+        }
+      }
+    } else {
+      // Nodi 3D proiettati della proiezione attiva (Cavaliera o Monometrica)
+      for (let x = 0; x <= 6; x++) {
+        for (let y = 0; y <= 6; y++) {
+          for (let z = 0; z <= 5; z++) {
+            const p = project3D([x, y, z], basis, ORIGIN, SCALE);
+            addPt(p.x, p.y);
+          }
+        }
+      }
+    }
+    return pts;
+  }
+
+  function classify2DSegment(p1, p2, basis) {
+    const vx = p2.x - p1.x;
+    const vy = p2.y - p1.y;
+    const distPx = Math.hypot(vx, vy);
+    if (distPx < 2) return { axis: 'punto', color: '#475569', units: 0 };
+
+    const checkAxis = (uVec, name, color) => {
+      const uLen = Math.hypot(uVec.x, uVec.y) * SCALE;
+      const ux = (uVec.x * SCALE) / uLen;
+      const uy = (uVec.y * SCALE) / uLen;
+      const dot = (vx * ux + vy * uy) / distPx;
+      if (Math.abs(dot) > 0.992) {
+        const units = +(distPx / uLen).toFixed(1);
+        return { axis: name, color, units };
+      }
+      return null;
+    };
+
+    return (
+      checkAxis(basis.ux, 'X', '#DC2626') ||
+      checkAxis(basis.uy, 'Y', '#2563EB') ||
+      checkAxis(basis.uz, 'Z', '#16A34A') ||
+      { axis: 'obliquo', color: '#7C3AED', units: +(distPx / SCALE).toFixed(1) }
+    );
+  }
+
+  function renderPencilWorkshop(basis) {
+    // Disegna le linee tracciate dall'alunno
+    state.free.lines.forEach((ln, idx) => {
+      const hitLine = svgEl('line', {
+        x1: ln.x1, y1: ln.y1, x2: ln.x2, y2: ln.y2,
+        stroke: 'transparent',
+        'stroke-width': '16',
+        cursor: state.free.pencilEraser ? 'pointer' : 'crosshair'
+      }, layerGeometry);
+
+      svgEl('line', {
+        x1: ln.x1, y1: ln.y1, x2: ln.x2, y2: ln.y2,
+        stroke: ln.color,
+        'stroke-width': ln.dashed ? '2.4' : '3.2',
+        'stroke-dasharray': ln.dashed ? '7 6' : 'none',
+        'stroke-linecap': 'round',
+        'pointer-events': 'none'
+      }, layerGeometry);
+
+      if (state.free.pencilEraser) {
+        hitLine.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          state.free.lineHistory.push(state.free.lines.map(l => ({ ...l })));
+          state.free.lines.splice(idx, 1);
+          playTone(300, 0.08, 'sine', 0.06);
+          renderBoard();
+        });
+      }
+    });
+
+    // Disegna il punto di partenza selezionato e l'anteprima elastica
+    if (state.free.pencilStart && !state.free.pencilEraser) {
+      const s = state.free.pencilStart;
+      svgEl('circle', {
+        cx: s.x, cy: s.y, r: 7,
+        fill: '#0F766E',
+        stroke: '#FFFFFF',
+        'stroke-width': '2'
+      }, layerOverlay);
+
+      if (state.free.pencilHover) {
+        const h = state.free.pencilHover;
+        const info = classify2DSegment(s, h, basis);
+        svgEl('line', {
+          x1: s.x, y1: s.y, x2: h.x, y2: h.y,
+          stroke: info.color,
+          'stroke-width': '3',
+          'stroke-dasharray': state.free.pencilStyle === 'dashed' ? '7 6' : '4 4',
+          'stroke-opacity': '0.85',
+          'pointer-events': 'none'
+        }, layerOverlay);
+
+        if (info.units > 0) {
+          const midX = (s.x + h.x) / 2;
+          const midY = (s.y + h.y) / 2 - 14;
+          const label = info.axis === 'obliquo'
+            ? `Obliquo · ${info.units} u`
+            : `Asse ${info.axis} · ${info.units} u`;
+          const w = label.length * 7.5 + 16;
+          svgEl('rect', {
+            x: midX - w / 2, y: midY - 11, width: w, height: 22, rx: 11,
+            fill: '#FFFFFF', stroke: info.color, 'stroke-width': '1.6', 'pointer-events': 'none'
+          }, layerOverlay);
+          const t = svgEl('text', {
+            x: midX, y: midY + 4, fill: info.color,
+            'font-size': '11.5', 'font-weight': '800', 'text-anchor': 'middle', 'pointer-events': 'none'
+          }, layerOverlay);
+          t.textContent = label;
+        }
+      }
+    }
+
+    // Cursore snap calamitato
+    if (state.free.pencilHover && !state.free.pencilEraser) {
+      const h = state.free.pencilHover;
+      svgEl('circle', {
+        cx: h.x, cy: h.y, r: 6.5,
+        fill: '#FFFFFF',
+        stroke: '#0F766E',
+        'stroke-width': '2.5',
+        'pointer-events': 'none'
+      }, layerOverlay);
+    }
+  }
+
+  function svgPointFromEvent(ev) {
+    const rect = svgBoard.getBoundingClientRect();
+    const sx = ((ev.clientX - rect.left) / rect.width) * BOARD_W;
+    const sy = ((ev.clientY - rect.top) / rect.height) * BOARD_H;
+    return { x: sx, y: sy };
+  }
+
+  function findNearestSnap(pt, basis) {
+    const candidates = getPencilSnapPoints(basis);
+    let best = null;
+    let bestDist = 26;
+    for (const c of candidates) {
+      const d = Math.hypot(c.x - pt.x, c.y - pt.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = c;
+      }
+    }
+    return best;
+  }
+
+  function handleBoardPointerMove(ev) {
+    if (state.mode !== 'free' || state.free.subMode !== 'pencil' || state.free.pencilEraser) return;
+    const raw = svgPointFromEvent(ev);
+    const snap = findNearestSnap(raw, state.currentBasis);
+    state.free.pencilHover = snap;
+
+    const box = $('liveMeasureBox');
+    if (state.free.pencilStart && snap) {
+      const info = classify2DSegment(state.free.pencilStart, snap, state.currentBasis);
+      if (info.units > 0) {
+        const axisName = info.axis === 'obliquo' ? 'Linea obliqua' : `Parallela all'asse ${info.axis}`;
+        box.innerHTML = `<span style="color:${info.color}">${axisName}</span> — Lunghezza: <strong>${info.units} u</strong>`;
+      } else {
+        box.textContent = 'Sposta il puntatore verso un altro nodo della griglia.';
+      }
+    } else if (snap) {
+      box.textContent = 'Clicca su questo nodo per iniziare la linea.';
+    }
+    renderBoard();
+  }
+
+  function handleBoardClick(ev) {
+    if (state.mode !== 'free' || state.free.subMode !== 'pencil' || state.free.pencilEraser) return;
+    const raw = svgPointFromEvent(ev);
+    const snap = findNearestSnap(raw, state.currentBasis);
+    if (!snap) return;
+
+    if (!state.free.pencilStart) {
+      state.free.pencilStart = snap;
+      playTone(440, 0.06, 'sine', 0.05);
+      renderBoard();
+    } else {
+      const dist = Math.hypot(snap.x - state.free.pencilStart.x, snap.y - state.free.pencilStart.y);
+      if (dist > 3) {
+        const info = classify2DSegment(state.free.pencilStart, snap, state.currentBasis);
+        state.free.lineHistory.push(state.free.lines.map(l => ({ ...l })));
+        state.free.lines.push({
+          x1: state.free.pencilStart.x,
+          y1: state.free.pencilStart.y,
+          x2: snap.x,
+          y2: snap.y,
+          dashed: state.free.pencilStyle === 'dashed',
+          color: info.color,
+          axis: info.axis
+        });
+        playTone(587, 0.08, 'triangle', 0.07);
+      }
+      state.free.pencilStart = null;
+      renderBoard();
+    }
+  }
+
+  // --- HELPER UI ---
+  function showCursorPill(text) {
+    const pill = $('cursorPill');
+    pill.textContent = text;
+    pill.classList.remove('hidden');
+  }
+
+  function hideCursorPill() {
+    $('cursorPill').classList.add('hidden');
+  }
+
+  function updateExploreUI() {
+    const { x, y, z } = state.explore.dims;
+    $('valX').textContent = `${x} u`;
+    $('valY').textContent = `${y} u`;
+    $('valZ').textContent = `${z} u`;
+    $('rangeX').value = x;
+    $('rangeY').value = y;
+    $('rangeZ').value = z;
+
+    const cavNote = $('cavalierNote');
+    if (state.projId === 'cavalier') {
+      cavNote.classList.remove('hidden');
+      $('cavalierCalc').textContent = `${y} ÷ 2 = ${(y / 2).toString().replace('.', ',')} u`;
+    } else {
+      cavNote.classList.add('hidden');
+    }
+
+    document.querySelectorAll('.solid-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.solid === state.explore.solidId);
+    });
+
+    if (state.explore.comparing) {
+      renderCompareAllView();
+    }
+  }
+
+  // --- ESPORTAZIONE PNG ---
+  function exportBoardAsPng() {
+    const clone = svgBoard.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    // Aggiungi sfondo carta avorio nel file esportato
+    const bg = document.createElementNS(SVG_NS, 'rect');
+    bg.setAttribute('width', String(BOARD_W));
+    bg.setAttribute('height', String(BOARD_H));
+    bg.setAttribute('fill', '#FCFBF7');
+    clone.insertBefore(bg, clone.firstChild);
+
+    const serializer = new XMLSerializer();
+    const svgStr = serializer.serializeToString(clone);
+    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = BOARD_W * 2;
+      canvas.height = BOARD_H * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+
+      const link = document.createElement('a');
+      link.download = `assonometria-${state.projId}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+    img.src = url;
+  }
+
+  // --- INIZIALIZZAZIONE INTERFACCIA E EVENTI ---
+  function buildDynamicMenus() {
+    // Menu solidi modalità Esplora
+    const solidList = $('exploreSolidList');
+    solidList.innerHTML = '';
+    for (const s of EXPLORE_SOLIDS) {
+      const btn = document.createElement('button');
+      btn.className = 'solid-btn' + (s.id === state.explore.solidId ? ' active' : '');
+      btn.dataset.solid = s.id;
+      btn.innerHTML = `<span class="solid-icon">${s.icon}</span><span>${s.name}</span>`;
+      btn.addEventListener('click', () => {
+        state.explore.solidId = s.id;
+        state.explore.dims = { ...s.defaultDims };
+        updateExploreUI();
+        renderBoard();
+      });
+      solidList.appendChild(btn);
+    }
+
+    // Menu esercizi modalità Disegno Guidato
+    const exList = $('guidedExerciseList');
+    exList.innerHTML = '';
+    for (const ex of GUIDED_EXERCISES) {
+      const btn = document.createElement('button');
+      btn.className = 'exercise-btn' + (ex.id === state.guided.exerciseId ? ' active' : '');
+      btn.dataset.ex = ex.id;
+      btn.innerHTML = `
+        <div class="exercise-btn-left">
+          <strong>${ex.title}</strong>
+          <small>${ex.subtitle}</small>
+        </div>
+        <span class="diff-stars" aria-label="Difficoltà">${ex.stars}</span>
+      `;
+      btn.addEventListener('click', () => startGuidedExercise(ex.id));
+      exList.appendChild(btn);
+    }
+  }
+
+  function bindEvents() {
+    // Tab modalità
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => setMode(tab.dataset.mode));
+    });
+
+    // Pillole assonometrie
+    document.querySelectorAll('.proj-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        setProjection(pill.dataset.proj, true);
+        if (state.speechActive) speak(PROJECTIONS[pill.dataset.proj].speechDesc);
+      });
+    });
+
+    // Accessibilità
+    $('btnDyslexia').addEventListener('click', () => {
+      state.dyslexiaMode = !state.dyslexiaMode;
+      document.body.classList.toggle('dyslexia-mode', state.dyslexiaMode);
+      $('btnDyslexia').setAttribute('aria-pressed', String(state.dyslexiaMode));
+    });
+
+    $('btnSound').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      $('btnSound').setAttribute('aria-pressed', String(state.soundEnabled));
+    });
+
+    $('btnSpeech').addEventListener('click', () => {
+      state.speechActive = !state.speechActive;
+      $('btnSpeech').setAttribute('aria-pressed', String(state.speechActive));
+      if (state.speechActive) {
+        speak(getCurrentSpeechSummary());
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    $('btnSpeakStep').addEventListener('click', () => {
+      speak(getCurrentSpeechSummary());
+    });
+
+    // Stile griglia
+    $('gridStyleSelect').addEventListener('change', (e) => {
+      state.gridStyle = e.target.value;
+      renderBoard();
+    });
+
+    // Controlli dimensioni Esplora
+    ['x', 'y', 'z'].forEach(dim => {
+      const range = $('range' + dim.toUpperCase());
+      range.addEventListener('input', () => {
+        state.explore.dims[dim] = parseInt(range.value, 10);
+        updateExploreUI();
+        renderBoard();
+      });
+    });
+
+    document.querySelectorAll('.step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dim = btn.dataset.dim;
+        const delta = parseInt(btn.dataset.delta, 10);
+        const next = Math.max(1, Math.min(5, state.explore.dims[dim] + delta));
+        state.explore.dims[dim] = next;
+        updateExploreUI();
+        renderBoard();
+      });
+    });
+
+    // Checkbox Esplora
+    $('chkSquadre').addEventListener('change', (e) => { state.explore.showSquadre = e.target.checked; renderBoard(); });
+    $('chkHiddenEdges').addEventListener('change', (e) => { state.explore.showHidden = e.target.checked; renderBoard(); if (state.explore.comparing) renderCompareAllView(); });
+    $('chkFaces').addEventListener('change', (e) => { state.explore.showFaces = e.target.checked; renderBoard(); if (state.explore.comparing) renderCompareAllView(); });
+    $('chkIsoRef').addEventListener('change', (e) => { state.explore.showIsoRef = e.target.checked; renderBoard(); });
+
+    // Confronto 3-in-1
+    $('btnCompareAll').addEventListener('click', () => {
+      state.explore.comparing = true;
+      $('boardWrapper').classList.add('hidden');
+      $('compareView').classList.remove('hidden');
+      renderCompareAllView();
+    });
+
+    $('btnCloseCompare').addEventListener('click', () => {
+      state.explore.comparing = false;
+      $('compareView').classList.add('hidden');
+      $('boardWrapper').classList.remove('hidden');
+      renderBoard();
+    });
+
+    document.querySelectorAll('.compare-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const chosen = card.dataset.pickProj;
+        state.explore.comparing = false;
+        $('compareView').classList.add('hidden');
+        $('boardWrapper').classList.remove('hidden');
+        setProjection(chosen, true);
+      });
+    });
+
+    // Pulsanti Disegno Guidato
+    $('btnHint').addEventListener('click', () => {
+      state.guided.showHint = true;
+      playTone(500, 0.08, 'sine', 0.05);
+      renderBoard();
+    });
+
+    $('btnAutoStep').addEventListener('click', () => {
+      if (!state.guided.finished) {
+        completeCurrentGuidedStep();
+      }
+    });
+
+    $('btnRestartGuided').addEventListener('click', () => {
+      startGuidedExercise(state.guided.exerciseId);
+    });
+
+    $('btnNextExercise').addEventListener('click', () => {
+      const idx = GUIDED_EXERCISES.findIndex(e => e.id === state.guided.exerciseId);
+      const next = GUIDED_EXERCISES[(idx + 1) % GUIDED_EXERCISES.length];
+      startGuidedExercise(next.id);
+    });
+
+    $('btnPrintGuided').addEventListener('click', () => window.print());
+
+    // Pulsanti Officina Libera
+    document.querySelectorAll('.tool-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.freeMode;
+        state.free.subMode = m;
+        state.free.pencilStart = null;
+        document.querySelectorAll('.tool-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.freeMode === m));
+        $('freeBlocksControls').classList.toggle('hidden', m !== 'blocks');
+        $('freePencilControls').classList.toggle('hidden', m !== 'pencil');
+        renderBoard();
+      });
+    });
+
+    $('btnBlockAdd').addEventListener('click', () => {
+      state.free.blockTool = 'add';
+      $('btnBlockAdd').classList.add('btn-primary', 'active-tool');
+      $('btnBlockAdd').classList.remove('btn-secondary');
+      $('btnBlockRemove').classList.remove('btn-primary', 'active-tool');
+      $('btnBlockRemove').classList.add('btn-secondary');
+      renderBoard();
+    });
+
+    $('btnBlockRemove').addEventListener('click', () => {
+      state.free.blockTool = 'remove';
+      $('btnBlockRemove').classList.add('btn-primary', 'active-tool');
+      $('btnBlockRemove').classList.remove('btn-secondary');
+      $('btnBlockAdd').classList.remove('btn-primary', 'active-tool');
+      $('btnBlockAdd').classList.add('btn-secondary');
+      renderBoard();
+    });
+
+    document.querySelectorAll('.swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        state.free.blockColor = sw.dataset.color;
+        document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s === sw));
+      });
+    });
+
+    document.querySelectorAll('.chip-btn').forEach(ch => {
+      ch.addEventListener('click', () => {
+        const preset = BLOCK_PRESETS[ch.dataset.preset];
+        if (!preset) return;
+        pushBlockHistory();
+        state.free.blocks = preset.map(b => ({ ...b }));
+        playSuccessChime();
+        renderBoard();
+      });
+    });
+
+    // Matita
+    const syncPencilButtons = () => {
+      $('btnLineSolid').classList.toggle('active-tool', !state.free.pencilEraser && state.free.pencilStyle === 'solid');
+      $('btnLineDashed').classList.toggle('active-tool', !state.free.pencilEraser && state.free.pencilStyle === 'dashed');
+      $('btnPencilEraser').classList.toggle('active-tool', state.free.pencilEraser);
+    };
+
+    $('btnLineSolid').addEventListener('click', () => {
+      state.free.pencilStyle = 'solid';
+      state.free.pencilEraser = false;
+      syncPencilButtons();
+      renderBoard();
+    });
+
+    $('btnLineDashed').addEventListener('click', () => {
+      state.free.pencilStyle = 'dashed';
+      state.free.pencilEraser = false;
+      syncPencilButtons();
+      renderBoard();
+    });
+
+    $('btnPencilEraser').addEventListener('click', () => {
+      state.free.pencilEraser = !state.free.pencilEraser;
+      state.free.pencilStart = null;
+      syncPencilButtons();
+      renderBoard();
+    });
+
+    // Undo / Clear / Export / Print
+    $('btnUndo').addEventListener('click', () => {
+      if (state.free.subMode === 'blocks') {
+        if (state.free.blockHistory.length > 0) {
+          state.free.blocks = state.free.blockHistory.pop();
+          renderBoard();
+        }
+      } else {
+        if (state.free.lineHistory.length > 0) {
+          state.free.lines = state.free.lineHistory.pop();
+          state.free.pencilStart = null;
+          renderBoard();
+        }
+      }
+    });
+
+    $('btnClearFree').addEventListener('click', () => {
+      if (state.free.subMode === 'blocks') {
+        pushBlockHistory();
+        state.free.blocks = [];
+      } else {
+        state.free.lineHistory.push(state.free.lines.map(l => ({ ...l })));
+        state.free.lines = [];
+        state.free.pencilStart = null;
+      }
+      renderBoard();
+    });
+
+    $('btnExportPng').addEventListener('click', exportBoardAsPng);
+    $('btnPrintFree').addEventListener('click', () => window.print());
+
+    // Interazioni lavagna SVG (Matita)
+    svgBoard.addEventListener('pointermove', handleBoardPointerMove);
+    svgBoard.addEventListener('click', handleBoardClick);
+
+    // Scorciatoia Escape per annullare linea matita in corso
+    window.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && state.free.pencilStart) {
+        state.free.pencilStart = null;
+        renderBoard();
+      }
+    });
+  }
+
+  // Avvio!
+  buildDynamicMenus();
+  bindEvents();
+  updateProjectionRibbon();
+  updateExploreUI();
+  updateGuidedUI();
+  renderBoard();
+})();
+
+</script>
 </body>
 </html>
+
