@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AssoFacile — Laboratorio Guidato di Assonometria</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36">
+            <polygon points="20,4 35,12.5 20,21 5,12.5" fill="#FDE68A" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="5,12.5 20,21 20,36 5,27.5" fill="#FCA5A5" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="35,12.5 20,21 20,36 35,27.5" fill="#93C5FD" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">AssoFacile</h1>
+          <p class="brand-subtitle">Laboratorio guidato di Tecnologia — Le tue prime assonometrie</p>
+        </div>
+      </div>
+
+      <!-- MODALITA' PRINCIPALI -->
+      <nav class="mode-tabs" role="tablist" aria-label="Modalità di lavoro">
+        <button class="mode-tab active" role="tab" aria-selected="true" data-mode="explore" id="tab-explore">
+          <span class="tab-num">1</span>
+          <span class="tab-label">Esplora</span>
+        </button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="guided" id="tab-guided">
+          <span class="tab-num">2</span>
+          <span class="tab-label">Disegno Guidato</span>
+        </button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="free" id="tab-free">
+          <span class="tab-num">3</span>
+          <span class="tab-label">Officina Libera</span>
+        </button>
+      </nav>
+
+      <!-- STRUMENTI ACCESSIBILITA' -->
+      <div class="a11y-bar" aria-label="Strumenti di facilitazione">
+        <button class="a11y-btn" id="btnSpeech" title="Leggi ad alta voce le istruzioni" aria-pressed="false">
+          <span class="icon">🔊</span>
+          <span class="a11y-text">Leggi</span>
+        </button>
+        <button class="a11y-btn" id="btnDyslexia" title="Attiva modalità alta leggibilità (DSA)" aria-pressed="false">
+          <span class="icon">Aa</span>
+          <span class="a11y-text">Alta Leggibilità</span>
+        </button>
+        <button class="a11y-btn" id="btnSound" title="Attiva o disattiva i suoni delicati" aria-pressed="true">
+          <span class="icon">🔔</span>
+          <span class="a11y-text">Suoni</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- BARRA SCELTA ASSONOMETRIA (SEMPRE VISIBILE E CHIARA) -->
+    <section class="projection-bar" aria-label="Scelta tipo di assonometria">
+      <div class="projection-pills" role="radiogroup" aria-label="Tipo di assonometria">
+        <button class="proj-pill active" data-proj="isometric" role="radio" aria-checked="true">
+          <span class="proj-badge">30° / 30°</span>
+          <span class="proj-name">Isometrica</span>
+          <span class="proj-hint">Misure tutte uguali (1 : 1 : 1)</span>
+        </button>
+        <button class="proj-pill" data-proj="cavalier" role="radio" aria-checked="false">
+          <span class="proj-badge">0° / 45°</span>
+          <span class="proj-name">Cavaliera</span>
+          <span class="proj-hint">Profondità Y dimezzata (½)</span>
+        </button>
+        <button class="proj-pill" data-proj="monometric" role="radio" aria-checked="false">
+          <span class="proj-badge">30° / 60°</span>
+          <span class="proj-name">Monometrica</span>
+          <span class="proj-hint">Base a 90° · Misure uguali</span>
+        </button>
+      </div>
+
+      <!-- LEGENDA ASSI COLORATI -->
+      <div class="axes-legend" aria-label="Legenda colori degli assi">
+        <span class="axis-chip axis-x"><strong>X</strong> Larghezza ↙</span>
+        <span class="axis-chip axis-y"><strong>Y</strong> Profondità ↘</span>
+        <span class="axis-chip axis-z"><strong>Z</strong> Altezza ↑</span>
+      </div>
+    </section>
+
+    <!-- AREA PRINCIPALE -->
+    <main class="workspace">
+      <!-- PANNELLO SINISTRO (CONTROLLI PER LA MODALITA' ATTIVA) -->
+      <aside class="side-panel" id="sidePanel">
+
+        <!-- CONTROLLI MODALITA' 1: ESPLORA -->
+        <div class="panel-section" id="panel-explore">
+          <div class="card">
+            <h2 class="card-title">1. Scegli un solido</h2>
+            <div class="solid-grid" id="exploreSolidList">
+              <!-- Popolato da JS -->
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">2. Cambia le misure</h2>
+            <p class="helper-text">Usa i pulsanti <strong>−</strong> e <strong>+</strong> per vedere come cambia il disegno sulla griglia.</p>
+
+            <div class="dim-control dim-x">
+              <div class="dim-header">
+                <span class="dim-label"><strong>X</strong> Larghezza</span>
+                <span class="dim-value" id="valX">3 u</span>
+              </div>
+              <div class="dim-row">
+                <button class="step-btn" data-dim="x" data-delta="-1" aria-label="Diminuisci larghezza">−</button>
+                <input type="range" id="rangeX" min="1" max="5" value="3" aria-label="Larghezza X" />
+                <button class="step-btn" data-dim="x" data-delta="1" aria-label="Aumenta larghezza">+</button>
+              </div>
+            </div>
+
+            <div class="dim-control dim-y">
+              <div class="dim-header">
+                <span class="dim-label"><strong>Y</strong> Profondità</span>
+                <span class="dim-value" id="valY">3 u</span>
+              </div>
+              <div class="dim-row">
+                <button class="step-btn" data-dim="y" data-delta="-1" aria-label="Diminuisci profondità">−</button>
+                <input type="range" id="rangeY" min="1" max="5" value="3" aria-label="Profondità Y" />
+                <button class="step-btn" data-dim="y" data-delta="1" aria-label="Aumenta profondità">+</button>
+              </div>
+              <div class="cavalier-alert hidden" id="cavalierNote">
+                <strong>Ricorda!</strong> In Cavaliera la profondità Y si <strong>dimezza</strong>: <span id="cavalierCalc">3 ÷ 2 = 1,5 u</span> sul foglio!
+              </div>
+            </div>
+
+            <div class="dim-control dim-z">
+              <div class="dim-header">
+                <span class="dim-label"><strong>Z</strong> Altezza</span>
+                <span class="dim-value" id="valZ">3 u</span>
+              </div>
+              <div class="dim-row">
+                <button class="step-btn" data-dim="z" data-delta="-1" aria-label="Diminuisci altezza">−</button>
+                <input type="range" id="rangeZ" min="1" max="5" value="3" aria-label="Altezza Z" />
+                <button class="step-btn" data-dim="z" data-delta="1" aria-label="Aumenta altezza">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">3. Osserva e confronta</h2>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <input type="checkbox" id="chkSquadre" checked />
+                <span>Mostra squadre e angoli</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkHiddenEdges" checked />
+                <span>Spigoli nascosti (tratteggiati)</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkFaces" checked />
+                <span>Colora le facce 3D</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkIsoRef" checked />
+                <span>Griglia isometrica di riferimento</span>
+              </label>
+            </div>
+            <button class="btn btn-primary btn-full mt-12" id="btnCompareAll">
+              🔍 Confronta tutte e 3 insieme
+            </button>
+          </div>
+        </div>
+
+        <!-- CONTROLLI MODALITA' 2: DISEGNO GUIDATO -->
+        <div class="panel-section hidden" id="panel-guided">
+          <div class="card">
+            <h2 class="card-title">Scegli l'esercizio guidato</h2>
+            <div class="exercise-list" id="guidedExerciseList">
+              <!-- Popolato da JS -->
+            </div>
+          </div>
+
+          <div class="card step-card" id="guidedStepCard">
+            <div class="step-progress-row">
+              <span class="step-counter" id="stepCounter">Passo 1 di 12</span>
+              <button class="mini-speak-btn" id="btnSpeakStep" title="Ascolta questo passo">🔊 Ascolta</button>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="stepProgressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="step-phase-badge" id="stepPhaseBadge">Base</div>
+            <h3 class="step-title" id="stepTitle">Disegna lo spigolo X</h3>
+            <p class="step-instruction" id="stepInstruction">
+              Clicca sul punto luminoso <strong>A</strong> e poi sul punto <strong>B</strong>.
+            </p>
+
+            <div class="step-tip hidden" id="stepTip"></div>
+
+            <div class="feedback-banner hidden" id="guidedFeedback" role="status" aria-live="polite"></div>
+
+            <div class="step-actions">
+              <button class="btn btn-secondary" id="btnHint">💡 Mostra aiuto</button>
+              <button class="btn btn-ghost" id="btnAutoStep">✨ Fai questo passo</button>
+            </div>
+            <div class="step-actions mt-8">
+              <button class="btn btn-ghost btn-sm" id="btnRestartGuided">↺ Ricomincia</button>
+            </div>
+          </div>
+
+          <!-- SCHEDA COMPLETAMENTO -->
+          <div class="card success-card hidden" id="guidedCompleteCard">
+            <div class="success-stars">⭐ ⭐ ⭐</div>
+            <h3 class="success-title">Ottimo lavoro!</h3>
+            <p class="success-text" id="guidedCompleteText">
+              Hai completato la tua assonometria passo dopo passo!
+            </p>
+            <p class="helper-text">
+              Ora prova a cliccare in alto su <strong>Isometrica</strong>, <strong>Cavaliera</strong> o <strong>Monometrica</strong> per vedere come cambia lo stesso solido!
+            </p>
+            <div class="step-actions mt-12">
+              <button class="btn btn-primary btn-full" id="btnNextExercise">Prossimo esercizio →</button>
+            </div>
+            <div class="step-actions mt-8">
+              <button class="btn btn-secondary btn-full" id="btnPrintGuided">🖨️ Stampa il mio disegno</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTROLLI MODALITA' 3: OFFICINA LIBERA -->
+        <div class="panel-section hidden" id="panel-free">
+          <div class="card">
+            <h2 class="card-title">Come vuoi disegnare?</h2>
+            <div class="tool-switcher" role="radiogroup" aria-label="Modalità officina">
+              <button class="tool-mode-btn active" data-free-mode="blocks" id="btnFreeBlocks">
+                <span class="tool-icon">🧱</span>
+                <div>
+                  <strong>Cubetti 3D</strong>
+                  <small>Clicca per aggiungere blocchi</small>
+                </div>
+              </button>
+              <button class="tool-mode-btn" data-free-mode="pencil" id="btnFreePencil">
+                <span class="tool-icon">✏️</span>
+                <div>
+                  <strong>Matita sulla griglia</strong>
+                  <small>Unisci i punti con lo snap</small>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- SUB-CONTROLLI CUBETTI -->
+          <div class="card" id="freeBlocksControls">
+            <h2 class="card-title">Costruisci a cubetti</h2>
+            <p class="helper-text">
+              Clicca sulla griglia per mettere un cubetto, oppure sopra un cubetto per impilarlo! Cambia assonometria in alto quando vuoi.
+            </p>
+            <div class="action-row">
+              <button class="btn btn-primary active-tool" id="btnBlockAdd">➕ Aggiungi</button>
+              <button class="btn btn-secondary" id="btnBlockRemove">➖ Togli</button>
+            </div>
+            <div class="palette-row mt-12">
+              <span class="mini-label">Colore cubetto:</span>
+              <div class="swatch-group" id="blockColorGroup">
+                <button class="swatch active" data-color="amber" style="background:#F59E0B" title="Giallo caldo"></button>
+                <button class="swatch" data-color="sky" style="background:#38BDF8" title="Azzurro"></button>
+                <button class="swatch" data-color="emerald" style="background:#34D399" title="Verde"></button>
+                <button class="swatch" data-color="rose" style="background:#FB7185" title="Corallo"></button>
+                <button class="swatch" data-color="violet" style="background:#A78BFA" title="Viola"></button>
+              </div>
+            </div>
+            <div class="preset-row mt-12">
+              <span class="mini-label">Parti da un modello:</span>
+              <div class="chip-group">
+                <button class="chip-btn" data-preset="cube">Cubo 2×2</button>
+                <button class="chip-btn" data-preset="stairs">Scala</button>
+                <button class="chip-btn" data-preset="tower">Torre a L</button>
+                <button class="chip-btn" data-preset="arch">Arco</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-CONTROLLI MATITA -->
+          <div class="card hidden" id="freePencilControls">
+            <h2 class="card-title">Matita magnetica</h2>
+            <p class="helper-text">
+              Clicca il punto di partenza e poi il punto di arrivo. La linea si colora in base all'asse (X, Y o Z)!
+            </p>
+            <div class="action-row">
+              <button class="btn btn-primary active-tool" id="btnLineSolid">━ Visibile</button>
+              <button class="btn btn-secondary" id="btnLineDashed">┅ Nascosto</button>
+            </div>
+            <div class="action-row mt-8">
+              <button class="btn btn-ghost" id="btnPencilEraser">🧹 Gomma linea</button>
+            </div>
+            <div class="live-measure mt-12" id="liveMeasureBox">
+              Passa sulla griglia per vedere asse e misura in quadretti.
+            </div>
+          </div>
+
+          <!-- AZIONI COMUNI OFFICINA -->
+          <div class="card">
+            <h2 class="card-title">Foglio e Salvataggio</h2>
+            <div class="action-row">
+              <button class="btn btn-ghost" id="btnUndo">↶ Annulla</button>
+              <button class="btn btn-ghost" id="btnClearFree">🗑️ Pulisci</button>
+            </div>
+            <div class="action-row mt-8">
+              <button class="btn btn-secondary" id="btnExportPng">💾 Salva immagine</button>
+              <button class="btn btn-secondary" id="btnPrintFree">🖨️ Stampa</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- AREA LAVAGNA / GRIGLIA INTERATTIVA -->
+      <section class="canvas-stage">
+        <!-- SCHEDA RIASSUNTIVA VELOCE DELL'ASSONOMETRIA ATTIVA -->
+        <div class="info-ribbon" id="projInfoRibbon">
+          <div class="info-ribbon-main">
+            <span class="ribbon-title" id="ribbonTitle">Assonometria Isometrica</span>
+            <span class="ribbon-desc" id="ribbonDesc">
+              Gli assi X e Y sono inclinati di 30°. Tutte le misure restano uguali (1 : 1 : 1).
+            </span>
+          </div>
+          <div class="grid-controls">
+            <label class="grid-select-label" for="gridStyleSelect">Griglia:</label>
+            <select id="gridStyleSelect" class="grid-select">
+              <option value="both">Isometrica + Assi attivi</option>
+              <option value="isometric">Solo griglia isometrica</option>
+              <option value="adapted">Solo griglia dell'assonometria</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- LAVAGNA SVG PRINCIPALE -->
+        <div class="board-wrapper" id="boardWrapper">
+          <svg id="mainBoard" viewBox="0 0 860 580" role="img" aria-label="Lavagna interattiva con griglia isometrica">
+            <defs>
+              <!-- Marker frecce per gli assi -->
+              <marker id="arrowX" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+              </marker>
+              <marker id="arrowY" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+              </marker>
+              <marker id="arrowZ" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+              </marker>
+            </defs>
+
+            <!-- Layer 1: Griglia Isometrica di riferimento -->
+            <g id="layerIsoGrid"></g>
+            <!-- Layer 2: Griglia adattata all'assonometria corrente -->
+            <g id="layerProjGrid"></g>
+            <!-- Layer 3: Squadre e archi angoli -->
+            <g id="layerSquadre"></g>
+            <!-- Layer 4: Assi X, Y, Z -->
+            <g id="layerAxes"></g>
+            <!-- Layer 5: Solidi / Cubetti / Disegno -->
+            <g id="layerGeometry"></g>
+            <!-- Layer 6: Guide interattive / Target guidati / Cursore snap -->
+            <g id="layerOverlay"></g>
+          </svg>
+
+          <!-- MINIATURA VISTE 2D (SOLO IN MODALITA' ESPLORA) -->
+          <div class="mini-2d-card" id="mini2dCard">
+            <div class="mini-2d-title">Come appare in 2D</div>
+            <div class="mini-2d-row">
+              <div class="mini-2d-box">
+                <svg id="miniFront" viewBox="0 0 110 80" width="96" height="70"></svg>
+                <span>Di fronte (X · Z)</span>
+              </div>
+              <div class="mini-2d-box">
+                <svg id="miniTop" viewBox="0 0 110 80" width="96" height="70"></svg>
+                <span>Dall'alto (X · Y)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BADGE COORDINATE CURSORE -->
+          <div class="cursor-pill hidden" id="cursorPill">X: 0 · Y: 0 · Z: 0</div>
+        </div>
+
+        <!-- VISTA CONFRONTO 3-IN-1 (NASCOSTA DI DEFAULT) -->
+        <div class="compare-view hidden" id="compareView">
+          <div class="compare-header">
+            <h2>Confronto diretto: lo stesso solido nelle 3 assonometrie</h2>
+            <button class="btn btn-secondary" id="btnCloseCompare">← Torna alla lavagna grande</button>
+          </div>
+          <div class="compare-grid">
+            <div class="compare-card" data-pick-proj="isometric">
+              <div class="compare-card-head">
+                <h3>1. Isometrica</h3>
+                <span class="proj-badge">30° / 30°</span>
+              </div>
+              <svg id="compareSvgIso" viewBox="0 0 320 260"></svg>
+              <ul class="compare-points">
+                <li><strong>Assi:</strong> X a 30° sinistra, Y a 30° destra</li>
+                <li><strong>Misure:</strong> tutte uguali (1 : 1 : 1)</li>
+                <li><strong>Squadra:</strong> 30°/60° appoggiata sui 30°</li>
+              </ul>
+            </div>
+
+            <div class="compare-card" data-pick-proj="cavalier">
+              <div class="compare-card-head">
+                <h3>2. Cavaliera</h3>
+                <span class="proj-badge">0° / 45°</span>
+              </div>
+              <svg id="compareSvgCav" viewBox="0 0 320 260"></svg>
+              <ul class="compare-points">
+                <li><strong>Assi:</strong> X orizzontale (0°), Y a 45° destra</li>
+                <li><strong>Misure:</strong> <mark>Y dimezzata (÷ 2)</mark></li>
+                <li><strong>Squadra:</strong> 45° · Faccia davanti dritta!</li>
+              </ul>
+            </div>
+
+            <div class="compare-card" data-pick-proj="monometric">
+              <div class="compare-card-head">
+                <h3>3. Monometrica</h3>
+                <span class="proj-badge">30° / 60°</span>
+              </div>
+              <svg id="compareSvgMono" viewBox="0 0 320 260"></svg>
+              <ul class="compare-points">
+                <li><strong>Assi:</strong> X a 30° sinistra, Y a 60° destra</li>
+                <li><strong>Misure:</strong> tutte uguali (1 : 1 : 1)</li>
+                <li><strong>Squadra:</strong> 30°/60° · Base a 90° veri!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="projections.js"></script>
+  <script src="exercises.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
